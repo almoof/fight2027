@@ -227,7 +227,7 @@ function fire(c, type = c.gun) {
   if (type === 'laser') { shots.push({ type, x, y, tx, ty, t: 0, T: .26, pow, x0: x, y0: y }); boom(tx, ty, .6, 'green'); hit(tx, ty, pow); snd('laser', { x }); return; }
   const T = Math.hypot(tx - x, ty - y) / v; shots.push({ type, x, y, x0: x, y0: y, tx, ty, t: 0, T, pow, vx: (tx - x) / T, vy: (ty - y - .5 * gr * T * T) / T, gr, sm: 0 });
   if (v > 1000) part(pick(BURST.fire), x + 9, y - 2, 0, 0, .09, .16, { mode: 2 }); else if (pow > 1) part(pick(PUFF.dust), x - 30, y, -50, -10, .45, .28, { mode: 3, r: 0 });
-  if (type === 'nuke') { snd('falling', { x: tx, delay: Math.max(0, T - 1.9), rate: Math.max(1, 1.9 / T) }); snd('rocket', { x, v: .4, rate: .6 }); if (cities() > 5) snd('ura', { delay: .3 }); }
+  if (type === 'nuke') { snd('falling', { x: tx, delay: Math.max(0, T - 1.9), rate: Math.max(1, 1.9 / T) }); snd('rocket', { x, v: .4, rate: .6 }); }
   else if (v > 1000) { if (c.burst === 1) snd(type, { x, v: rnd(1.1, .45), rate: rnd(1.12, .86) }); } // звук на целую очередь, не на каждую пулю
   else snd(type === 'cannon' ? 'cannon' : pow > 1 && type !== 'grenade' ? 'rocket' : 'bow', { x, v: rnd(1.1, .6), rate: rnd(1.15, .85) });
 }
@@ -235,7 +235,7 @@ function fire(c, type = c.gun) {
 const NOPE = ['ИММУНИТЕТ', 'БЛОК', 'МИМО КАССЫ', 'ЩЕКОТНО'], TOTAL = 2.027e12;
 const damage = t => Math.floor(TOTAL * clamp((t - T0) / (LAST - T0), 0, 1) + dealt), num = n => Math.floor(n).toLocaleString('ru');
 function hit(x, y, pow) { hurt = Math.min(1, hurt + pow * .12); if (pow > 1) push = Math.min(20, push + pow * 1.1); const d = pow > 1 ? rnd(9e5, 1e5) : pow * rnd(4e4, 4e3); dealt += d; if (Math.random() < (pow > 1 ? .2 : .02)) text(Math.random() < .2 ? pick(NOPE) : '-' + num(d), x, y - 10, 17 + pow * 3); }
-function nukeHit(x) { quake(17); push = 34; snd('nuke', { x }); snd('roar', { x: front + 280, delay: 2.1, v: 1.15, rate: .82 }); if (cities()) snd('groan', { delay: 3.4 }); const y = FOOT + 10; pops.push({ x, y, t: 0 }); confetti('fire', x, y - 260, 34, 520); for (let i = 0; i < 7; i++) part(pick(PUFF.smoke), x + (i - 3) * 46, y - 10, (i - 3) * 70, -20, 1.5, .9, { mode: 3, r: 0 }); shove(x - 300, 420, 160); const d = rnd(9e8, 3e8); dealt += d; texts.length = 0; text('-' + num(d), x, y - 440, 40); say('Ядерка не помогла'); }
+function nukeHit(x) { quake(17); push = 34; snd('nuke', { x }); snd('roar', { x: front + 280, delay: 2.1, v: 1.15, rate: .82 }); if (cities() && Math.random() < .5) snd('groan', { delay: 3.4 }); const y = FOOT + 10; pops.push({ x, y, t: 0 }); confetti('fire', x, y - 260, 34, 520); for (let i = 0; i < 7; i++) part(pick(PUFF.smoke), x + (i - 3) * 46, y - 10, (i - 3) * 70, -20, 1.5, .9, { mode: 3, r: 0 }); shove(x - 300, 420, 160); const d = rnd(9e8, 3e8); dealt += d; texts.length = 0; text('-' + num(d), x, y - 440, 40); say('Ядерка не помогла'); }
 
 /* ───────── логика босса ───────── */
 let front = 0, attack = null, nextAtk = 2, stepPh = 0, chomp = 0, over = false, nukeCd = 6, bobY = 0, lastSay = -9;
@@ -391,10 +391,10 @@ if (simulated) $('live').hidden = false;
 
 /* ───────── звук ───────── */
 // Сэмплы синтезирует synth.js в отдельном потоке. Шины: field (бой и толпа, приглушается под ударами) и big (босс и большие взрывы)
-let ac = null, sndOn = false, field, big, wet, master, roars = false, lastKill = -99, panic = 0, uraT = 14, voices = 0;
+let ac = null, sndOn = false, field, big, wet, master, roars = false, lastKill = -99, panic = 0, voices = 0;
 const bank = {}, loops = {}, lastS = {}, cities = () => CITIES.reduce((n, c) => n + (c.state === 0), 0);
 // имя: [громкость, пауза между повторами, доля эха, крупный ли звук]
-const MIX = { step: [.62, .5, .3, 1], boom: [.13, .2, .3], rifle: [.085, .4, .2], mg: [.085, .45, .2], rocket: [.07, .45, .25], cannon: [.15, .45, .35], bow: [.06, .35, .1], laser: [.045, .7, .25], crackle: [.11, .7, .4], roar: [.34, 2.2, .45, 1], chomp: [.42, .22, .3, 1], scream: [.1, .24, .4], swing: [.28, .5, .2, 1], breath: [.24, 1, .35, 1], beam: [.17, 1, .3, 1], falling: [.1, 2, .4, 1], nuke: [1, 3, .5, 1], ura: [.26, 8, .4], groan: [.24, 5, .4] };
+const MIX = { step: [.62, .5, .3, 1], boom: [.13, .2, .3], rifle: [.085, .4, .2], mg: [.085, .45, .2], rocket: [.07, .45, .25], cannon: [.15, .45, .35], bow: [.06, .35, .1], laser: [.045, .7, .25], crackle: [.11, .7, .4], roar: [.34, 2.2, .45, 1], chomp: [.42, .22, .3, 1], scream: [.1, .24, .4], swing: [.28, .5, .2, 1], breath: [.24, 1, .35, 1], beam: [.17, 1, .3, 1], falling: [.1, 2, .4, 1], nuke: [1, 3, .5, 1], groan: [.24, 5, .4] };
 const node = (v, to) => { const n = ac.createGain(); n.gain.value = v; n.connect(to); return n; };
 const volume = () => { const v = +$('vol').value / 100; return v * v * 1.7; };
 function initSound() {
@@ -404,7 +404,7 @@ function initSound() {
   lim.threshold.value = -5; lim.knee.value = 5; lim.ratio.value = 8; lim.attack.value = .004; lim.release.value = .22;
   master = ac.createGain(); master.gain.value = volume(); lim.connect(clip).connect(master).connect(an).connect(ac.destination);
   field = node(1, lim); big = node(1, lim); wet = node(.6, lim); window.__audio = { ac, an, bank };
-  const w = new Worker('synth.js?v=6'); w.onmessage = ({ data: { name, v, sr } }) => {
+  const w = new Worker('synth.js?v=7'); w.onmessage = ({ data: { name, v, sr } }) => {
     const mk = (ch, rate) => { const b = ac.createBuffer(ch.length, ch[0].length, rate); ch.forEach((a, i) => b.copyToChannel(a, i)); return b; };
     if (name === 'reverb') { const k = sr / ac.sampleRate, c = ac.createConvolver(); c.buffer = mk(v[0].map(a => Float32Array.from({ length: Math.floor((a.length - 1) / k) }, (_, i) => { const q = i * k, j = Math.floor(q); return a[j] + ((a[j + 1] || 0) - a[j]) * (q - j); })), ac.sampleRate); const old = wet; wet = node(1, c); c.connect(old); return; }
     bank[name] = v.map(ch => mk(ch, sr));
@@ -422,7 +422,6 @@ function snd(name, { x = null, v = 1, rate = 1, delay = 0, force = false } = {})
 function ambience(alive) { // гомон тише, когда живых меньше, и громче, когда города едят
   if (!sndOn) return; const t = ac.currentTime, k = Math.sqrt(alive / CITIES.length), to = (n, v) => loops[n] && loops[n].gain.setTargetAtTime(v, t, .35); panic *= .98;
   to('crowd', alive ? .05 + .1 * k + .2 * panic : 0); to('bed', alive ? .07 + .1 * k : 0); to('wind', alive ? .03 : .25);
-  if ((uraT -= .1) < 0) { uraT = rnd(34, 20); if (alive > 5) snd('ura', { v: .5 + .5 * k }); }
 }
 $('vol').value = localStorage.getItem('vol') ?? 60;
 $('vol').oninput = () => { localStorage.setItem('vol', $('vol').value); if (ac) master.gain.setTargetAtTime(volume(), ac.currentTime, .03); };

@@ -42,7 +42,6 @@ function crowd(len, n) { // гомон: десятки людей выкрики
   return [norm(L, .8), norm(Q, .8)];
 }
 function chorus(len, n, f) { return [0, 1].map(() => { const o = new Float32Array(Math.round(len * SR)); for (let i = 0; i < n; i++) f(o); return norm(o, .85); }); }
-const ura = () => chorus(2.6, 17, o => { const b = rr(150, 330), d = rr(1.7, 2.2); voice(o, rr(0, .16), d, k => b * (k < .16 ? .85 + k * 2 : 1.25 - (k - .16) * .4), ['u', 'u', 'a', 'a', 'a', 'a', 'a', 'a', 'o'], rr(.5, 1), { size: b > 230 ? 1.15 : 1, trill: .24 }); });
 const groan = () => chorus(2.3, 15, o => { const b = rr(130, 300); voice(o, rr(0, .22), rr(1.3, 1.9), k => b * (1.2 - k * .5), ['o', 'o', 'o', 'u'], rr(.5, 1), { size: b > 230 ? 1.15 : 1 }); });
 const scream = i => { const o = new Float32Array(1.25 * SR), b = [430, 520, 330, 610, 270][i]; voice(o, 0, 1.2, (k, t) => b * (1 + .45 * Math.sin(Math.min(1, k * 1.5) * Math.PI) - k * .3) * (1 + .035 * Math.sin(t * TAU * 7)), i % 2 ? ['a', 'a', 'e', 'a'] : ['e', 'a', 'a', 'o'], 1, { size: i === 2 || i === 4 ? 1 : 1.18, rough: .09 }); for (let j = 0; j < o.length; j++) o[j] = Math.tanh(o[j] * 3); return norm(o); };
 function roar(len, base, shape) { // рёв титана
@@ -74,7 +73,7 @@ const BANK = {
   step: () => [step(), step()], boom: () => [explosion(1.5, .75), explosion(1.3, .6, .8), explosion(1.7, .9, .7)], rifle: () => [gunBurst(6, .19, 2100), gunBurst(6, .17, 1900)], mg: () => [gunBurst(7, .115, 1500), gunBurst(7, .125, 1350)],
   reverb: () => [reverb()], bed: () => [bed(12)], crowd: () => [crowd(9, 44)], roar: () => [roar(2, 62, k => .8 + .55 * Math.sin(k * Math.PI)), roar(1.7, 74, k => 1.25 - k * .5), roar(2.4, 52, k => .9 + .4 * Math.sin(k * 2.4))],
   rocket: () => [whoosh(.9, 350, 1500), whoosh(1, 1300, 380)], cannon: () => [explosion(.9, .42, .35)], bow: () => [bow()], laser: () => [laser()], crackle: () => [crackle()],
-  chomp: () => [chomp(), chomp()], scream: () => [0, 1, 2, 3, 4].map(scream), swing: () => [whoosh(.75, 160, 700, .9)], breath: () => [breath()], beam: () => [beam()], falling: () => [falling()], nuke: () => [nuke()], ura: () => [ura()], groan: () => [groan()], wind: () => [wind()],
+  chomp: () => [chomp(), chomp()], scream: () => [0, 1, 2, 3, 4].map(scream), swing: () => [whoosh(.75, 160, 700, .9)], breath: () => [breath()], beam: () => [beam()], falling: () => [falling()], nuke: () => [nuke()], groan: () => [groan()], wind: () => [wind()],
 };
 if (typeof WorkerGlobalScope !== 'undefined') onmessage = () => { for (const [name, f] of Object.entries(BANK)) { const v = f().map(a => Array.isArray(a) ? a : [a]); postMessage({ name, v, sr: SR }, v.flat().map(a => a.buffer)); } };
 else globalThis.BANK = BANK;
