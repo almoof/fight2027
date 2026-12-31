@@ -209,13 +209,21 @@ function fire(c, type = c.gun) {
   if (v > 1000) part('gold', x + 6, y, 0, 0, .07, 17); else if (pow > 1) part('smoke', x - 26, y, -60, -10, .5, 11, 30);
   snd(v > 1000 ? 'shot' : pow > 1 ? 'thump' : 'whip');
 }
-const NOPE = ['0', '-0', '0', 'ИММУНИТЕТ', 'БЛОК', '0', 'МИМО КАССЫ', '-0'];
-function hit(x, y, pow) { hits++; hurt = Math.min(1, hurt + pow * .12); if (pow > 1) push = Math.min(20, push + pow * 1.1); if (Math.random() < (pow > 1 ? .22 : .035)) text(NOPE[Math.floor(rnd(NOPE.length))], x, y - 10, '#ffe27a', 15 + pow * 2); }
+const NOPE = ['ИММУНИТЕТ', 'БЛОК', 'МИМО КАССЫ', 'ЩЕКОТНО'];
+// Общий урон мира растёт со временем (одинаков у всех и не сбрасывается при перезагрузке), сверху живые попадания
+let dealt = 0; const TOTAL = 2.027e12;
+const damage = t => Math.floor(TOTAL * clamp((t - T0) / (LAST - T0), 0, 1) + dealt);
+const num = n => Math.floor(n).toLocaleString('ru');
+function hit(x, y, pow) {
+  hits++; hurt = Math.min(1, hurt + pow * .12); if (pow > 1) push = Math.min(20, push + pow * 1.1);
+  const d = pow > 1 ? rnd(9e5, 1e5) : pow * rnd(4e4, 4e3); dealt += d;
+  if (Math.random() < (pow > 1 ? .3 : .045)) text(Math.random() < .15 ? NOPE[Math.floor(rnd(NOPE.length))] : '-' + num(d), x, y - 10, '#ffe27a', 15 + pow * 2);
+}
 function nukeHit(x, y) {
   flash = calm ? .15 : .6; quake(24); push = 34; snd('nuke'); y = FOOT - 155;
   for (let i = 0; i < 46 * quality; i++) { const a = rnd(TAU), s = rnd(1); part(i % 3 ? 'fire' : 'smoke', x + Math.cos(a) * 30, y - 230 + Math.sin(a) * 20, Math.cos(a) * 120 * s, Math.sin(a) * 60 * s - 55, rnd(2.4, 1.2), rnd(75, 40), 26); }
   for (let i = 0; i < 26 * quality; i++) part(i % 2 ? 'fire' : 'smoke', x + rnd(22, -22), y - i * 9, rnd(14, -14), -45, rnd(2, 1), 40, 16);
-  waves.push({ x, y, r: 20, v: 900, life: 1, col: '255,240,190' }); text('-0', x, y - 330, '#ffe27a', 46); say('ЯДЕРКА НЕ ПОМОГЛА');
+  waves.push({ x, y, r: 20, v: 900, life: 1, col: '255,240,190' }); const d = rnd(9e8, 3e8); dealt += d; text('-' + num(d), x, y - 330, '#ffe27a', 40); say('ЯДЕРКА НЕ ПОМОГЛА');
 }
 
 /* ───────── логика босса ───────── */
@@ -285,7 +293,7 @@ function update(dt, t) {
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; if ((p.life -= dt) <= 0) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; } p.vy += p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.size = Math.max(1, p.size + p.grow * dt); }
   for (let i = texts.length - 1; i >= 0; i--) { const p = texts[i]; p.y -= 42 * dt; if ((p.life -= dt * .8) <= 0) texts.splice(i, 1); }
   for (let i = waves.length - 1; i >= 0; i--) { const p = waves[i]; p.r += p.v * dt; if ((p.life -= dt * 1.3) <= 0) waves.splice(i, 1); }
-  if (!alive && t > LAST + 3500 * Math.min(speed, 30) && !over) { over = true; const real = !simulated; $('dtext').textContent = `2027 поглотил все ${CITIES.length} городов планеты. Нанесено урона: 0. HP босса: 100%. ` + (real || Date.now() > LAST ? 'С Новым годом. Дальше придётся жить внутри него.' : 'Но это только повтор: в реальности кто-то ещё держится.'); $('death').classList.add('on'); snd('nuke'); }
+  if (!alive && t > LAST + 3500 * Math.min(speed, 30) && !over) { over = true; const real = !simulated; $('dtext').textContent = `2027 поглотил все ${CITIES.length} городов планеты. Нанесено урона: ${num(damage(t))}. HP босса: 100%. ` + (real || Date.now() > LAST ? 'С Новым годом. Дальше придётся жить внутри него.' : 'Но это только повтор: в реальности кто-то ещё держится.'); $('death').classList.add('on'); snd('nuke'); }
   return alive;
 }
 
@@ -400,7 +408,7 @@ function hud(alive, t) {
   set('alive', `Живы: ${alive} из ${CITIES.length}`);
   const z = zones.find(z => z.t > t); set('next', z ? `Следующие через ${left(z.t - t)}: ${z.list.slice(0, 3).map(c => c.name).join(', ')}${z.list.length > 3 ? ` и ещё ${z.list.length - 3}` : ''}` : 'Больше никого не осталось');
   set('mine', t < myT ? `До твоего поглощения: ${left(myT - t)}` : 'Тебя 2027 уже поглотил');
-  set('dmg', `Попаданий: ${hits.toLocaleString('ru')}. Урона: 0`);
+  set('dmg', `Нанесено урона: ${num(damage(t))}`);
 }
 const pointer = { down: false, x: 0, cam: 0 };
 cv.addEventListener('pointerdown', e => { pointer.down = true; pointer.x = e.clientX; pointer.cam = camX; cv.setPointerCapture(e.pointerId); tip(e); });
@@ -414,7 +422,7 @@ function tip(e) {
   el.textContent = `${best.name}, ${country(best.cc)}: ` + (best.state ? 'поглощён' : `продержится ещё ${left(best.t - now())}`); el.style.display = 'block';
   el.style.left = clamp(e.clientX + 14, 4, innerWidth - el.offsetWidth - 4) + 'px'; el.style.top = Math.max(4, e.clientY - 44) + 'px';
 }
-function reset() { for (const c of CITIES) { c.state = 0; c.ox = c.vx = 0; } shots.length = parts.length = texts.length = waves.length = feed.length = 0; renderFeed(); hits = 0; over = false; attack = null; camUser = null; $('death').classList.remove('on'); }
+function reset() { for (const c of CITIES) { c.state = 0; c.ox = c.vx = 0; } shots.length = parts.length = texts.length = waves.length = feed.length = 0; renderFeed(); hits = 0; dealt = 0; over = false; attack = null; camUser = null; $('death').classList.remove('on'); }
 $('replay').onclick = () => { reset(); setSim(T0 - 36e5, (LAST - T0 + 36e5) / 60000); $('live').hidden = false; };
 $('live').onclick = () => { reset(); simulated = false; speed = 1; $('live').hidden = true; };
 if (simulated) $('live').hidden = false;

@@ -16,7 +16,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 #boss{top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(620px,46vw);text-align:center}
 #boss h1{font-size:clamp(17px,2.2vw,28px);font-weight:900;letter-spacing:.06em;line-height:1.15}
 #bar{position:relative;height:24px;margin-top:5px;border:2px solid #dcefff;border-radius:5px;background:linear-gradient(#ff6a55,#c3121f 55%,#8d0716);box-shadow:0 0 22px #ff2a3a88;font-weight:800;font-size:14px;line-height:20px;transition:transform .05s}
-#dmg{font-size:12px;margin-top:4px;color:#b9d3ee}
+#dmg{font-size:clamp(13px,1.4vw,18px);font-weight:700;margin-top:4px;color:#ffe27a}
 #left{top:max(10px,env(safe-area-inset-top));left:14px;max-width:26vw;font-size:14px;line-height:1.4}
 #left b{font-size:26px;line-height:1.1}
 #next{margin-top:6px}
@@ -57,6 +57,6 @@ button:hover{background:#1d4377}button:focus-visible{outline:3px solid #ffd76a}
 <div class="hud" id="tip"></div>
 <div id="death" role="dialog" aria-label="Конец"><h2>ВЫ ПОГИБЛИ</h2><p id="dtext"></p><button id="replay">Пересмотреть битву за минуту</button></div>
 <script src="cities.js"></script>
-<script src="game.js"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
