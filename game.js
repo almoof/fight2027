@@ -156,18 +156,14 @@ const footSpr = mk(170, 90, x => { poly(x, [[-62, 26], [-52, -14], [-8, -34], [4
 let W = 1920, VW = 1920, scale = 1, dpr = 1, K = 1, OX = 0, OY = 0, camX = 0, camUser = null, oldW = null, newW = null, quality = 1, viewH = 900, order = CITIES;
 const G = 555, FIELD = 284, FOOT = 828, tear = [];
 function resize() {
-  const ph = $('panel').offsetHeight, cw = innerWidth; viewH = innerHeight - ph + 1;
+  const cw = innerWidth; viewH = innerHeight;
   dpr = Math.min(devicePixelRatio || 1, quality < .7 ? 1 : 2);
   cv.width = Math.round(cw * dpr); cv.height = Math.round(viewH * dpr); cv.style.height = viewH + 'px';
   scale = viewH / H; VW = cw / scale; W = Math.max(VW, 1500); K = scale * dpr;
   layout();
   oldW = world({ sky: ['#3b3270', C.plum, '#b9503f', C.orange, C.mustard], moon: '#f6d27a', hill: ['#5d4a80', '#46648a', C.teal], fir: [C.pine, '#2a4f4b'], snow: ['#fbf1da', '#efe0c2', '#e4d2b4'], wall: C.maroon, win: C.mustard, star: C.cream, lit: true });
   newW = world({ sky: ['#10152c', '#161d3a', '#1b2447', '#222e57', '#2a3866'], moon: '#5d6c96', hill: ['#26325c', '#1f2a4f', '#192244'], fir: ['#131a35', '#182142'], snow: ['#5d7096', '#506389', '#44567b'], wall: '#131a35', win: '#1d274b', star: '#7f8db3', lit: false });
-  camUser = null; edge();
-}
-function edge() { // рваный край и кремовый срез нижней полосы
-  seed = 55; const p = [], n = Math.ceil(innerWidth / 13); let y = 8; for (let i = 0; i <= n; i++) { y = clamp(y + sj(2.6), 3, 13); p.push([i / n * 100, y]); }
-  const f = d => `polygon(${p.map(([a, b]) => `${a.toFixed(2)}% ${(b + d + (d ? sj(1.6) : 0)).toFixed(1)}px`).join(',')},100% 100%,0 100%)`; $('rim').style.clipPath = f(0); $('sheet').style.clipPath = f(8);
+  camUser = null;
 }
 function layout() {
   const ROWS = 8, w = zones.map(z => Math.max(.62, z.list.length / ROWS)), sum = w.reduce((a, b) => a + b, 0);
@@ -189,7 +185,7 @@ function world(p) {
   const layer = (y, amp, col, step, ph, rim) => { const e = [[-30, H + 40]]; for (let a = -30; a <= W + 40; a += step) e.push([a, y + Math.sin(a / 260 + ph) * amp + Math.sin(a / 97 + ph * 2) * amp * .35 + sj(2.5)]); e.push([W + 40, H + 40]); soft(); if (rim) { poly(x, e.map(q => [q[0], q[1] - 3 - srnd() * 2]), rim); flat(); } poly(x, e, col); flat(); };
   x.fillStyle = p.sky[0]; x.fillRect(0, 0, W, H);
   for (let i = 0; i < 70; i++) { x.save(); x.translate(srnd() * W, srnd() * 290); x.rotate(srnd() * 3); const r = 1.6 + srnd() * srnd() * 6; poly(x, r > 4 ? star(5, r, r * .45, .05) : disc(0, 0, r, r, 6), p.star); x.restore(); }
-  soft(16); poly(x, disc(W * .17, 190, 47, 47, 26, .015), p.moon); flat(); x.globalAlpha = .13; for (const [a, c, r] of [[-15, -10, 10], [14, 9, 13], [10, -20, 6]]) poly(x, disc(W * .17 + a, 190 + c, r), C.maroon); x.globalAlpha = 1;
+  soft(16); poly(x, disc(W * .3, 190, 47, 47, 26, .015), p.moon); flat(); x.globalAlpha = .13; for (const [a, c, r] of [[-15, -10, 10], [14, 9, 13], [10, -20, 6]]) poly(x, disc(W * .3 + a, 190 + c, r), C.maroon); x.globalAlpha = 1;
   layer(265, 24, p.sky[1], 26, 1); layer(345, 20, p.sky[2], 26, 3); layer(408, 17, p.sky[3], 26, 5); layer(458, 13, p.sky[4], 26, 2);
   // горы с бумажными шапками
   const mount = (base, amp, col, step) => { for (let a = -step / 2; a < W + step; a += step * (.7 + srnd() * .5)) { const h = amp * (.55 + srnd() * .5), w = h * (.75 + srnd() * .25), l = [a - w, base + 60], t = [a, base - h], r = [a + w * 1.1, base + 60]; soft(9); poly(x, [l, [a - w * .5 + sj(6), base + 60 - (h + 60) * .52], t, [a + w * .52 + sj(6), base + 60 - (h + 60) * .5], r], col); flat(); const s = .3; poly(x, [t, [a + w * 1.1 * s, t[1] + (h + 60) * s], [a + w * .12, t[1] + (h + 60) * s * .72], [a - 2, t[1] + (h + 60) * s * 1.12], [a - w * .13, t[1] + (h + 60) * s * .75], [a - w * s, t[1] + (h + 60) * s]], p.snow[0]); } };
@@ -366,11 +362,13 @@ const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 &
 function say(s) { lastSay = tG; const e = $('toast'); e.textContent = s; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 let nz0 = null;
 function hud(alive, t) {
-  set('alive', `${alive} из ${CITIES.length}`); set('dmg', `Нанесено урона: ${num(damage(t))}`);
+  set('alive', `Живы ${alive} из ${CITIES.length}`); set('dmg', `Нанесено урона: ${num(damage(t))}`);
+  const d = new Date(t); set('mon', d.toLocaleDateString('ru', { month: 'long', year: 'numeric' }).replace(' г.', '')); set('day', String(d.getDate())); $('leaf').classList.toggle('new', d.getFullYear() > 2026);
+  const fx = (front - camX) / VW; if (fx < .3) $('cal').classList.add('r'); else if (fx > .4) $('cal').classList.remove('r'); // босс дошёл до календаря: перевесить
   const z = zones.find(z => z.t > t);
-  if (z !== nz0) { nz0 = z; $('nflag').hidden = !z; if (z) { const c = z.list.includes(mine) ? mine : z.list[0], n = z.list.length - 1; $('nflag').src = `flags/${c.cc}.png`; set('nname', c.name); set('nmore', country(c.cc) + (n ? ` и ещё ${n} ${plural(n, 'город', 'города', 'городов')}` : '')); } else { set('nname', 'Никто'); set('nmore', 'Больше никого не осталось'); } }
-  const [a, b, c] = hms(z ? z.t - t : 0); set('hh', a); set('mm', b); set('ss', c);
-  set('mine', t < myT ? `Твоя очередь через ${left(myT - t)}` : 'Тебя 2027 уже поглотил');
+  if (z !== nz0) { nz0 = z; if (z) { const c = z.list.includes(mine) ? mine : z.list[0], n = z.list.length - 1; set('nname', c.name); set('nmore', country(c.cc) + (n ? ` и ещё ${n} ${plural(n, 'город', 'города', 'городов')}` : '')); } else { set('nname', 'Никто'); set('nmore', 'Больше никого не осталось'); } }
+  set('time', left(z ? z.t - t : 0));
+  set('mine', t < myT ? `Ты через ${left(myT - t)}` : 'Ты уже поглощён');
 }
 const pointer = { down: false, x: 0, cam: 0 };
 cv.addEventListener('pointerdown', e => { pointer.down = true; pointer.x = e.clientX; pointer.cam = camX; cv.setPointerCapture(e.pointerId); tip(e); });
