@@ -19,6 +19,7 @@ canvas{position:fixed;left:0;top:0;width:100%;touch-action:none;cursor:grab}canv
 #bar{height:34px;padding:5px;background:var(--cream);clip-path:polygon(0 6%,34% 0,71% 5%,100% 0,99.4% 52%,100% 96%,62% 100%,27% 95%,.6% 100%,.2% 48%)}
 #fill{position:absolute;inset:0;background:var(--grain),#c8442f;transform-origin:0 0}#bar span{position:relative;white-space:nowrap}#hp{font-variant-numeric:tabular-nums}
 #bar div{position:relative;height:100%;background:var(--maroon);clip-path:polygon(0 0,48% 5%,100% 0,99.5% 100%,55% 94%,.4% 100%);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:16px/1 var(--show)}
+#dmg{line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap}#pct{color:var(--mustard);margin-right:12px}
 #wrap{filter:drop-shadow(0 4px 3px #1009)}
 #dmg{display:inline-block;margin-top:-1px;padding:5px 16px 7px;background:var(--grain),var(--navy);font-size:14px;font-weight:600;clip-path:polygon(1% 0,99% 3%,100% 92%,52% 100%,0 94%)}
 #snd,#live,#topbtn{font:600 14px/1 "Golos Text",sans-serif;color:var(--navy);background:var(--grain),var(--cream);border:0;cursor:pointer;padding:11px 14px;clip-path:polygon(2% 4%,98% 0,100% 95%,1% 100%)}
@@ -85,13 +86,13 @@ body.r #top{left:auto;right:262px}
 #grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}#grid button{border:0;background:#efe0c2;color:var(--navy);padding:6px 2px 8px;font:600 12.5px/1.15 "Golos Text",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;clip-path:polygon(2% 0,100% 2%,98% 100%,0 98%)}#grid canvas{position:static;width:66px;height:66px;cursor:inherit}#grid [aria-pressed=true]{background:var(--mustard)}
 #hdesc{margin:12px 0 14px;font-size:15px;font-weight:600;min-height:1.4em}#fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}#fields label{font-size:14px;font-weight:600}#fields input,#fields select{display:block;width:100%;margin-top:5px;font:600 17px "Golos Text",sans-serif;color:var(--navy);background:#fff;border:2px solid var(--navy);border-radius:0;padding:10px;height:48px}
 #fnote{margin:12px 0;font-size:14px;line-height:1.4}#fok{width:100%}.fine{font-size:12.5px;margin-top:9px;color:#6b5a62;text-align:center}
-@media(max-width:760px){body.r #cal{top:112px}#top,body.r #top{left:auto;right:10px;top:142px;width:212px}#topin{padding:11px 9px}#rows{font-size:13px}#topbtn{font-size:13px;padding:10px 9px}#toast{bottom:132px}#fgo{padding:18px 14px 14px}#grid{grid-template-columns:repeat(4,1fr);gap:5px}#grid canvas{width:54px;height:54px}#grid button{font-size:11.5px}#fields{gap:9px}#btns{top:14px}}
+@media(max-width:760px){#cal{top:106px}body.r #cal{top:112px}#top,body.r #top{left:auto;right:10px;top:142px;width:212px}#topin{padding:11px 9px}#rows{font-size:13px}#topbtn{font-size:13px;padding:10px 9px}#toast{bottom:132px}#fgo{padding:18px 14px 14px}#grid{grid-template-columns:repeat(4,1fr);gap:5px}#grid canvas{width:54px;height:54px}#grid button{font-size:11.5px}#fields{gap:9px}#btns{top:14px}}
 @media(max-height:480px){#top,body.r #top{top:60px;left:172px;right:auto}#join{padding:12px 24px;font-size:17px}#atk canvas{width:38px;height:38px}#atk{font-size:18px}}
 </style>
 </head>
 <body>
 <canvas id="c" role="img" aria-label="Бумажные города мира сражаются с наступающим 2027 годом"></canvas>
-<div id="boss"><div id="wrap"><div id="bar"><div><i id="fill"></i><span>2027</span><span id="hp"></span></div></div><div id="dmg"></div></div></div>
+<div id="boss"><div id="wrap"><div id="bar"><div><i id="fill"></i><span>2027</span><span id="hp"></span></div></div><div id="dmg"><b id="pct"></b><span id="mul"></span><div id="dealt"></div></div></div></div>
 <div id="btns"><button id="snd" aria-label="Включить звук"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path id="sw" d="M16 9l5 6m0-6-5 6" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span>Включить звук</span></button><input id="vol" type="range" min="5" max="100" aria-label="Громкость" hidden><button id="topbtn" aria-expanded="true" aria-controls="top">Топ героев</button><button id="live" hidden>В реальное время</button></div>
 <div id="toast" role="status"></div>
 <div id="cal"><div id="mon"></div><div id="leaf"><div id="day"></div><div class="s">До следующего удара</div><div id="time"></div><div id="who"><div id="nname"></div><div class="s" id="nmore"></div></div></div><div id="stub"><b id="alive"></b><div class="s" id="mine"></div></div></div>
@@ -103,6 +104,6 @@ body.r #top{left:auto;right:262px}
 <script src="../cities.js?v=5"></script>
 <script src="net.js?v=1"></script>
 <script src="heroes.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>

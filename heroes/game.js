@@ -389,7 +389,8 @@ const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 &
 function say(s) { lastSay = tG; const e = $('toast'); e.textContent = s; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 let nz0;
 function hud(alive, t) {
-  set('alive', `Живы ${alive} из ${CITIES.length}`); set('dmg', `Урон ${mul(power)}`); const hp = Math.ceil(hpAt(t)); set('hp', `HP ${num(wonT === null ? Math.max(1, hp) : 0)}`); $('fill').style.transform = `scaleX(${wonT === null ? hp / MAXHP : 0})`;
+  set('alive', `Живы ${alive} из ${CITIES.length}`); const hp = wonT === null ? Math.max(1, Math.ceil(hpAt(t))) : 0, pc = hp ? Math.max(.01, Math.floor(hp / MAXHP * 1e4) / 100) : 0;
+  set('hp', `HP ${num(hp)}`); set('pct', `HP ${pc.toLocaleString('ru', { minimumFractionDigits: 2 })}%`); set('mul', `Множитель ${mul(power)}`); set('dealt', `Нанесено урона: ${num(MAXHP - hp)}`); $('fill').style.transform = `scaleX(${hp / MAXHP})`;
   const d = new Date(t); set('mon', d.toLocaleDateString('ru', { month: 'long', year: 'numeric' }).replace(' г.', '')); set('day', String(d.getDate())); $('leaf').classList.toggle('new', d.getFullYear() > 2026);
   const fx = (front - camX) / VW; if (fx < .3) document.body.classList.add('r'); else if (fx > .4) document.body.classList.remove('r'); // босс дошёл до календаря: перевесить
   if (wonT !== null) { nz0 = null; set('nname', 'Никто'); set('nmore', '2027 повержен'); set('time', '00:00:00'); set('mine', t < myT ? 'Ты спасён' : 'Ты уже поглощён'); return; }
