@@ -74,7 +74,7 @@ body.r #top{left:auto;right:262px}
 #join,#atk,#fok{font:21px/1 var(--show);color:var(--cream);background:var(--grain),#c8442f;border:0;cursor:pointer;padding:20px 34px 22px;clip-path:polygon(1% 6%,50% 0,99% 5%,100% 93%,48% 100%,0 95%);white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #join:hover,#atk:hover,#fok:hover{background:var(--grain),#d9553c!important}
 #atk{position:relative;display:flex;align-items:center;gap:10px;padding:8px 34px 9px 20px;font-size:25px;margin:auto}#atk canvas{position:static;width:62px;height:62px;cursor:inherit}#atk:active{transform:scale(.95)}
-#atk:after{content:"";position:absolute;inset:0;background:#1b2447aa;transform:scaleX(0);transform-origin:100% 50%}#atk.go:after{animation:cd .85s steps(10)}@keyframes cd{from{transform:scaleX(1)}}
+#atk.go{animation:hit .16s steps(3)}@keyframes hit{0%{transform:scale(.9) rotate(-2deg)}60%{transform:scale(1.05) rotate(1deg)}}
 #sub{display:flex;gap:4px;justify-content:center;align-items:center;margin:-2px 10px 0;padding:5px 12px 7px;background:var(--grain),var(--navy);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;clip-path:polygon(1% 0,99% 0,100% 95%,0 100%);white-space:nowrap}
 #change{font:600 14px "Golos Text",sans-serif;color:var(--mustard);background:none;border:0;cursor:pointer;padding:4px 6px;text-decoration:underline;text-underline-offset:3px}#change:hover{background:none!important;color:var(--cream)}
 #form{margin:auto;border:0;padding:0;background:none;max-width:min(680px,96vw);max-height:96dvh;color:var(--navy);filter:drop-shadow(0 14px 16px #000a)}#form::backdrop{background:#141a35b8}
@@ -101,7 +101,7 @@ body.r #top{left:auto;right:262px}
 <div id="death" role="dialog" aria-label="Конец"><div id="card"><div><section><h2>Вы погибли</h2><p id="dtext"></p><button id="replay">Пересмотреть за минуту</button></section></div></div></div>
 <script src="../cities.js?v=5"></script>
 <script src="net.js?v=1"></script>
-<script src="heroes.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="heroes.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

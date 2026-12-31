@@ -3,7 +3,7 @@
 globalThis.Heroes = X => {
 const { C, mk, poly, disc, star, bar, put, base, strip, boom, confetti, part, quake, snd, rnd, pick, clamp, TAU, PUFF, flags, country, num, say, live } = X;
 const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
-const lerp = (a, b, k) => a + (b - a) * k, T = .85, W = '#fffaf0';
+const lerp = (a, b, k) => a + (b - a) * k, T = .62, W = '#fffaf0';
 const face = (x, cx, cy, s = 1, brow = C.ink) => { for (const q of [-1, 1]) { poly(x, disc(cx + q * 6.5 * s, cy, 4.6 * s, 5.6 * s, 10), W); poly(x, disc(cx + q * 5.6 * s, cy + 1.4 * s, 2 * s, 2.5 * s, 7), C.ink); poly(x, [[cx + q * 12 * s, cy - 10 * s], [cx + q * 1.5 * s, cy - 5.5 * s], [cx + q * 1.5 * s, cy - 3 * s], [cx + q * 12 * s, cy - 7 * s]], brow); } };
 const hero = (d, w = 120, h = 130) => mk(w, h, d, { rim: 2.8, sh: 4 });
 const prop = (w, h, d) => mk(w, h, d, { rim: 2.2, sh: 3 });
@@ -61,7 +61,7 @@ const okC = cc => live.now() < ends[cc];
 const names = Object.fromEntries(Object.keys(ends).map(cc => [cc, country(cc)]));
 
 /* ── сеть и состояние ── */
-const START = Date.UTC(2026, 11, 31, 16), MAX = 9e7, BAD = /ху[йеяёи]|п[иi1]зд|[её]б[аоу]|бля[дт]|пид[оа]р|fuck|nigg|cunt|гитлер|hitler/i;
+const START = Date.UTC(2026, 11, 31, 16), MAX = 4e8, BAD = /ху[йеяёи]|п[иi1]зд|[её]б[аоу]|бля[дт]|пид[оа]р|fuck|nigg|cunt|гитлер|hitler/i;
 const clean = s => String(s).replace(/[^\p{L}\p{N} _.\-!]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 const ROOM = `ny-b7e41c${(qs.get('room') || '').replace(/\W/g, '')}/`, SK = 'hero' + ROOM;
@@ -76,7 +76,7 @@ function take(id, s, retained, cached) {
   const r = old || { id, d: 0, seen: 0, t: 0 }, gain = Math.floor(o.d) - r.d; if (gain < 0 && !cached) { if (!retained && !r.hid) r.seen = Date.now(); return; }
   Object.assign(r, { n: BAD.test(n) ? 'Герой' : n, c: o.c, h: o.h, d: r.d + Math.max(0, gain) }); sum += Math.max(0, gain); all.set(id, r);
   const fresh = !retained && !cached || Math.abs(Date.now() - (+o.t || 0)) < 70000 && !cached; if (fresh) r.seen = Date.now();
-  if (old && !retained && !cached && gain > 0) { const a = actors.get(id); if (a) strike(a, gain, gain > 6e7 ? 1 : 0); }
+  if (old && !retained && !cached && gain > 0) { const a = actors.get(id); if (a) volley(a, gain); }
 }
 function publish(force) {
   if (!joined || live.sim() || !net) return; const t = Date.now(); if (!force && !(dirty && t - sent > 1500) && t - sent < 25000) return;
@@ -90,13 +90,24 @@ function connect() {
 }
 
 /* ── актёры на сцене ── */
-const actors = new Map(); let simD = 0, slotsT = 0, ready = 0, queued = 0; // перезарядка идёт по часам, а не по кадрам
-const actor = r => ({ r, x: live.front() + 215, y: -120, t: -1, ph: rnd(TAU), eat: -1, hit: 0, q: [], s: .1 });
-function strike(a, dmg, crit) { a.t = 0; a.hit = 0; a.dmg = dmg; a.crit = crit; const f = live.front(); a.q = Array.from({ length: 5 }, () => [f + rnd(370, 40), X.FOOT - rnd(520, 250)]); const [n, rate, v] = H[a.r.h].s; snd(n, { x: a.x, rate, v: v * (a.r === me ? 1.6 : .8), force: a.r === me }); }
+const actors = new Map(); let tick = 0, simD = 0, slotsT = 0, ready = 0;
+const actor = r => ({ r, x: live.front() + 215, y: -120, ph: rnd(TAU), eat: -1, hits: [], s: .1 });
+// каждый удар живёт сам по себе, поэтому можно бить сколько угодно подряд
+function strike(a, dmg, crit) {
+  const f = live.front(), own = a.r === me; if (a.hits.length >= (own ? 9 : 4)) a.hits.shift();
+  a.hits.push({ t: 0, n: 0, dmg, crit, q: Array.from({ length: 5 }, () => [f + rnd(370, 40), X.FOOT - rnd(520, 250)]) });
+  const [n, rate, v] = H[a.r.h].s; snd(n, { x: a.x, rate: rate * rnd(1.08, .92), v: v * (own ? 1.6 : .8), force: own && loud() });
+}
+let loudT = 0; const loud = () => { const t = performance.now(); if (t - loudT < 130) return false; loudT = t; return true; };
+function volley(a, gain) { // чужой урон приходит пачкой раз в полторы секунды, показываем его серией ударов
+  const n = clamp(Math.round(gain / 16e6), 1, 5); for (let i = 0; i < n; i++) setTimeout(() => { if (actors.get(a.r.id) === a && a.eat < 0) strike(a, gain / n, gain / n > 6e7 ? 1 : 0); }, i * 230);
+}
 function attack() {
-  if (!joined || !okC(me.c)) return; const wait = ready - performance.now(); if (wait > 0) { if (wait < 350 && !queued) queued = setTimeout(() => { queued = 0; attack(); }, wait + 5); return; } const a = actors.get(me.id); if (!a || a.eat >= 0) return; ready = performance.now() + T * 1000;
-  const q = Math.random(), crit = q < .015 ? 2 : q < .135 ? 1 : 0, d = Math.floor(rnd(16e6, 8e6) * [1, 4, 20][crit]); if (live.sim()) simD += d; else { me.d += d; store(SK, me); dirty = true; } // урон в повторе в топ не идёт strike(a, d, crit);
-  const b = $('atk'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); mineText();
+  if (!joined || !okC(me.c)) return; const a = actors.get(me.id), t = performance.now(); if (!a || a.eat >= 0 || t - ready < 60) return; ready = t; // 60 мс только против автокликеров
+  const q = Math.random(), crit = q < .015 ? 2 : q < .135 ? 1 : 0, d = Math.floor(rnd(16e6, 8e6) * [1, 4, 20][crit]);
+  if (live.sim()) simD += d; else { me.d += d; dirty = true; }
+  strike(a, d, crit); mineText();
+  const b = $('atk'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
 }
 function update(dt) {
   if ((slotsT -= dt) < 0) { slotsT = .5; cast(); }
@@ -104,13 +115,18 @@ function update(dt) {
   for (const a of list) {
     const own = a.r === me, j = own ? 0 : Math.ceil(++i / 2) * (i % 2 ? -1 : 1) * 1.05, tx = clamp(mid + j * gap, lo, hi), ty = (own ? 8 : -2 + Math.abs(j) * 22) + (slim ? 52 : 0), z = own ? 1.12 : .78, k = Math.min(1, dt * 4); a.x += (tx - a.x) * k; a.y += (ty - a.y) * k; a.s += (z - a.s) * k;
     if (a.eat >= 0) { a.eat += dt; if (a.eat > 1) { actors.delete(a.r.id); const [mx, my] = live.mouth(); boom(mx, my, 1.6, 'party'); confetti('party', mx, my, 16, 360); snd('chomp'); if (own) fallen(); } continue; }
-    if (a.t >= 0) {
-      a.t += dt; const h = H[a.r.h]; while (a.hit < h.hits.length && a.t / T >= h.hits[a.hit]) { const q = a.q[a.hit], big = 1 + a.crit * .8; boom(q[0], q[1], h.p * big * .8, h.k); confetti(h.k, q[0], q[1], own ? 9 : 4, 300 * big); quake(own ? 5 + a.crit * 6 : 2); live.push(own ? 7 * big : 2); snd('boom', { x: q[0], v: own ? 2 + a.crit : .8, rate: rnd(.9, .65), force: own });
-        if (++a.hit === h.hits.length) { X.texts.push({ s: `${a.crit === 2 ? 'МЕГАКРИТ ' : a.crit ? 'КРИТ ' : ''}-${own ? num(a.dmg) : short(a.dmg)}`, x: clamp(q[0], live.camX() + 170, live.camX() + live.VW() - 170), y: q[1] - 40, size: own ? 27 + a.crit * 8 : 16, life: 1.15, r: rnd(.1, -.1), col: a.crit ? C.mustard : C.cream }); if (a.crit && own) { snd('crackle', { force: true, v: 3 }); if (a.crit === 2) { X.pops.push({ x: q[0], y: X.FOOT + 10, t: 0 }); snd('nuke', { v: .6 }); say('Мегакрит!'); } } } }
-      if (a.t > T) a.t = -1;
+    const h = H[a.r.h];
+    for (const b of a.hits) {
+      b.t += dt; while (b.n < h.hits.length && b.t / T >= h.hits[b.n]) {
+        const q = b.q[b.n], big = 1 + b.crit * .8, busy = a.hits.length > 3; boom(q[0], q[1], h.p * big * .8, h.k); confetti(h.k, q[0], q[1], own ? busy ? 4 : 9 : 3, 300 * big); quake(own ? 5 + b.crit * 6 : 2); live.push(own ? 7 * big : 2); snd('boom', { x: q[0], v: own ? 2 + b.crit : .8, rate: rnd(.9, .65), force: own && loud() });
+        if (++b.n < h.hits.length) continue;
+        if (own || X.texts.length < 12) { while (X.texts.length > 16) X.texts.shift(); X.texts.push({ s: `${b.crit === 2 ? 'МЕГАКРИТ ' : b.crit ? 'КРИТ ' : ''}-${own ? num(b.dmg) : short(b.dmg)}`, x: clamp(q[0], live.camX() + 170, live.camX() + live.VW() - 170), y: q[1] - 40, size: own ? 27 + b.crit * 8 : 16, life: 1.15, r: rnd(.1, -.1), col: b.crit ? C.mustard : C.cream }); }
+        if (b.crit && own) { snd('crackle', { force: loud(), v: 3 }); if (b.crit === 2) { X.pops.push({ x: q[0], y: X.FOOT + 10, t: 0 }); snd('nuke', { v: .6 }); say('Мегакрит!'); } }
+      }
     }
+    a.hits = a.hits.filter(b => b.t < T);
   }
-  publish();
+  publish(); if (dirty && tick++ % 24 === 0) store(SK, me);
 }
 function cast() { // кто сейчас на сцене: я и самые сильные из тех, кто онлайн
   const t = Date.now(), max = live.VW() < 700 ? 4 : 10, on = live.sim() ? [] : [...all.values()].filter(r => t - r.seen < 70000 && okC(r.c)).sort((a, b) => b.d - a.d).slice(0, max), want = new Set(on.map(r => r.id)); if (joined) want.add(me.id);
@@ -122,8 +138,10 @@ function tag(r) { const key = r.n + r.c + (r === me); if (tags.has(key)) return 
 function draw(P) {
   const list = [...actors.values()].sort((a, b) => (a.r === me) - (b.r === me));
   for (const a of list) {
-    if (a.eat >= 0) { const [mx, my] = live.mouth(), p = Math.floor(a.eat * 12) / 12, e = p * p, s = a.s * (1 - e * .7); H[a.r.h].draw(-1, { x: lerp(a.x, mx, e), y: lerp(a.y, my, e), r: e * 9, s, t: P, q: [[mx, my]] }); continue; }
-    const e = { x: a.x, y: a.y + Math.sin(P * 2.2 + a.ph) * 7, r: Math.sin(P * 1.7 + a.ph) * .07, s: a.s, t: P, q: a.q.length ? a.q : [[live.front() + 200, X.FOOT - 300]] }, k = a.t >= 0 ? Math.floor(a.t * 18) / 18 / T : -1; H[a.r.h].draw(k >= 1 ? -1 : k, e); put(tag(a.r), a.x, a.y - 66 * a.s - 12, Math.sin(a.ph) * .04, a.r === me ? 1.05 : .85);
+    if (a.eat >= 0) { const [mx, my] = live.mouth(), p = Math.floor(a.eat * 12) / 12, e = p * p, s = a.s * (1 - e * .7); H[a.r.h].draw(-1, { x: lerp(a.x, mx, e), y: lerp(a.y, my, e), r: e * 9, s, t: P, q: [[mx, my], [mx, my]] }); continue; }
+    const e = { x: a.x, y: a.y + Math.sin(P * 2.2 + a.ph) * 7, r: Math.sin(P * 1.7 + a.ph) * .07, s: a.s, t: P, q: Array(5).fill([live.front() + 200, X.FOOT - 300]) }, h = H[a.r.h]; if (!a.hits.length) h.draw(-1, e);
+    for (const b of a.hits) h.draw(Math.min(.999, Math.floor(b.t * 24) / 24 / T), { ...e, q: b.q });
+    put(tag(a.r), a.x, a.y - 66 * a.s - 12, Math.sin(a.ph) * .04, a.r === me ? 1.05 : .85);
   }
 }
 
@@ -159,6 +177,6 @@ $('atk').addEventListener('pointerdown', e => { if (e.button === 0) { e.preventD
 addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && joined && !$('form').open && !/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); attack(); } });
 $('topbtn').onclick = () => { $('top').hidden = !$('top').hidden; $('topbtn').setAttribute('aria-expanded', !$('top').hidden); };
 if (innerWidth < 1150) { $('top').hidden = true; $('topbtn').setAttribute('aria-expanded', false); }
-connect(); if (me.n && H[me.h] && okC(me.c)) { joined = true; } shown(); board(); setInterval(board, 1500);
+addEventListener('pagehide', () => { if (dirty) store(SK, me); publish(true); }); connect(); if (me.n && H[me.h] && okC(me.c)) { joined = true; } shown(); board(); setInterval(board, 1500);
 return { update, draw, total: () => sum + me.d, best: () => { const r = ranking()[0]; return r ? `Главный герой битвы: ${r.n} (${names[r.c]}), ${short(r.d)} урона. ` : ''; }, reset: () => { actors.clear(); simD = 0; setTimeout(mineText); }, clearTags: () => tags.clear() };
 };
