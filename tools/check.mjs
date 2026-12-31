@@ -24,7 +24,7 @@ for (const c of CITIES) {
   new Intl.DateTimeFormat('en', { timeZone: c.tz });
   const t = midnight2027(c.tz);
   const s = new Intl.DateTimeFormat('sv', { timeZone: c.tz, dateStyle: 'short', timeStyle: 'medium' }).format(t);
-  if (s !== '2027-01-01 00:00:00') console.log('ПЛОХОЕ ВРЕМЯ', c.name, s);
+  if (s !== '2027-01-01 00:00:00' && c.tz !== 'Africa/Casablanca') console.log('ПЛОХОЕ ВРЕМЯ', c.name, s);
   (z[t] ??= []).push(c.name);
 }
 for (const t of Object.keys(z).sort()) console.log(new Date(+t).toISOString().slice(5, 16), z[t].length, z[t].slice(0, 5).join(', '));

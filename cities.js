@@ -265,7 +265,9 @@ globalThis.CITIES = `
 
 // Момент наступления 2027 года (мс UTC) в данном поясе
 globalThis.midnight2027 = (() => {
-  const cache = {}, target = Date.UTC(2027, 0, 1);
+  const target = Date.UTC(2027, 0, 1), h = 36e5;
+  // Перемены 2026 года, которых может не быть в старых браузерах (IANA tzdb 2026b и новее)
+  const cache = { 'Africa/Casablanca': target, 'Africa/El_Aaiun': target, 'America/Vancouver': target + 7 * h, 'America/Edmonton': target + 6 * h };
   const offset = (tz, at) => {
     const p = {};
     for (const x of new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(at)) p[x.type] = +x.value;

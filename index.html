@@ -7,56 +7,74 @@
 <meta name="description" content="Весь мир отбивается от 2027 года в реальном времени. У него всё ещё 100% HP.">
 <meta property="og:title" content="Битва с 2027">
 <meta property="og:description" content="Весь мир отбивается от 2027 года в реальном времени. У него всё ещё 100% HP.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23081326'/><circle cx='16' cy='16' r='9' fill='%23ff3b30'/><path d='M16 9v7l5 3' stroke='white' stroke-width='2.5' fill='none'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 6 28 3l1 25-25 1z' fill='%236d2438'/><path d='m16 7 8 5 1 8-8 6-9-4-1-9z' fill='%23f4e7c8'/><path d='M16 11v6l5 2' stroke='%23c8442f' stroke-width='3' fill='none'/></svg>">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
+:root{--navy:#1b2447;--cream:#f4e7c8;--maroon:#6d2438;--orange:#e2743b;--mustard:#e8ac35;--show:"Dela Gothic One","Arial Black",sans-serif;--panel:132px}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:#050b1a;color:#eaf4ff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-.hud{position:fixed;pointer-events:none;text-shadow:0 2px 4px #000c;font-variant-numeric:tabular-nums}
-#boss{top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(620px,46vw);text-align:center}
-#boss h1{font-size:clamp(17px,2.2vw,28px);font-weight:900;letter-spacing:.06em;line-height:1.15}
-#bar{position:relative;height:24px;margin-top:5px;border:2px solid #dcefff;border-radius:5px;background:linear-gradient(#ff6a55,#c3121f 55%,#8d0716);box-shadow:0 0 22px #ff2a3a88;font-weight:800;font-size:14px;line-height:20px;transition:transform .05s}
-#dmg{font-size:clamp(13px,1.4vw,18px);font-weight:700;margin-top:4px;color:#ffe27a}
-#left{top:max(10px,env(safe-area-inset-top));left:14px;max-width:26vw;font-size:14px;line-height:1.4}
-#left b{font-size:26px;line-height:1.1}
-#next{margin-top:6px}
-#mine{margin-top:6px;color:#ffd76a}
-#right{top:max(10px,env(safe-area-inset-top));right:14px;text-align:right}
-#clock{font-size:26px;font-weight:800;line-height:1.1}
-#date{font-size:13px;color:#b9d3ee;margin-bottom:6px}
-button{pointer-events:auto;font:600 14px inherit;font-family:inherit;color:#eaf4ff;background:#10284acc;border:1px solid #6fa8dc88;border-radius:8px;padding:8px 12px;cursor:pointer}
-button:hover{background:#1d4377}button:focus-visible{outline:3px solid #ffd76a}
-#feed{left:14px;top:112px;font-size:13px;line-height:1.45}
-#feed div{animation:in .4s}
-@keyframes in{from{opacity:0;transform:translateX(-20px)}}
-#toast{left:0;right:0;top:12.5%;text-align:center;font-weight:900;font-size:clamp(19px,2.8vw,42px);opacity:0;color:#fff;-webkit-text-stroke:1px #7d0010;text-shadow:0 0 24px #ff1f33,0 4px 0 #400}
-#toast.on{animation:toast 2.4s}
-@keyframes toast{0%{opacity:0;transform:scale(1.8)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
-#tip{background:#081326ee;border:1px solid #6fa8dc88;border-radius:8px;padding:7px 10px;font-size:13px;display:none;z-index:3;white-space:nowrap}
-#death{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px;background:radial-gradient(#1a0006d9,#000000f5);animation:fade 3s;z-index:5}
+html,body{height:100%;overflow:hidden;background:var(--navy);color:var(--cream);font-family:"Golos Text",system-ui,sans-serif}
+canvas{position:fixed;left:0;top:0;width:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+/* полоса HP */
+#boss{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(540px,48vw);text-align:center;pointer-events:none;z-index:1}
+#bar{height:34px;padding:5px;background:var(--cream);clip-path:polygon(0 6%,34% 0,71% 5%,100% 0,99.4% 52%,100% 96%,62% 100%,27% 95%,.6% 100%,.2% 48%)}
+#bar div{height:100%;background:var(--grain),#c8442f;clip-path:polygon(0 0,48% 5%,100% 0,99.5% 100%,55% 94%,.4% 100%);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:16px/1 var(--show)}
+#wrap{filter:drop-shadow(0 4px 3px #1009)}
+#dmg{display:inline-block;margin-top:-1px;padding:5px 16px 7px;background:var(--grain),var(--navy);font-size:14px;font-weight:600;clip-path:polygon(1% 0,99% 3%,100% 92%,52% 100%,0 94%)}
+#snd,#live{font:600 14px/1 "Golos Text",sans-serif;color:var(--navy);background:var(--grain),var(--cream);border:0;cursor:pointer;padding:11px 14px;clip-path:polygon(2% 4%,98% 0,100% 95%,1% 100%)}
+#btns{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:8px;filter:drop-shadow(0 3px 2px #1008);z-index:2}
+button:hover{background:var(--mustard)!important}button:focus-visible{outline:3px solid var(--orange);outline-offset:-4px}
+/* нижняя рваная полоса */
+#panel{position:fixed;left:0;right:0;bottom:0;height:var(--panel);filter:drop-shadow(0 -4px 5px #1208);z-index:1}
+#rim,#sheet{position:absolute;inset:-14px 0 0}
+#rim{background:var(--grain),var(--cream)}#sheet{background:var(--grain),var(--navy)}
+#info{position:relative;height:100%;max-width:1240px;margin:auto;padding:10px 28px env(safe-area-inset-bottom);display:grid;grid-template-columns:1fr auto 1fr;gap:36px;align-items:center}
+#next{display:flex;gap:20px;align-items:center;min-width:0}
+#nflag{width:84px;height:58px;object-fit:cover;border:5px solid var(--cream);transform:rotate(-3deg);box-shadow:0 3px 5px #0007;flex:none}
+#nname{font:clamp(19px,2.2vw,30px)/1.15 var(--show);overflow-wrap:anywhere}
+.s{font-size:14px;line-height:1.4;color:#d9cdb9}
+#timer{display:flex;gap:16px;text-align:center;color:var(--mustard)}
+#timer b{display:block;font:clamp(32px,3.9vw,52px)/1 var(--show);min-width:1.75em}#timer span{font-size:13px;font-weight:600;color:var(--cream)}
+#stat{text-align:right;font-variant-numeric:tabular-nums}#alive{font:clamp(19px,2.2vw,30px)/1.15 var(--show)}
+#mine{color:var(--mustard);font-weight:600}
+#toast{position:fixed;left:50%;top:104px;transform:translateX(-50%);padding:9px 26px 12px;background:var(--grain),var(--mustard);color:var(--maroon);font:clamp(16px,2vw,26px)/1.15 var(--show);text-align:center;clip-path:polygon(0 8%,48% 0,100% 6%,98% 50%,100% 95%,55% 100%,0 93%,2% 48%);visibility:hidden;pointer-events:none;z-index:1}
+#toast.on{animation:toast 2.2s steps(1)}
+@keyframes toast{0%{visibility:visible;transform:translateX(-50%) rotate(-7deg) scale(.5)}4%{transform:translateX(-50%) rotate(4deg) scale(1.15)}8%{transform:translateX(-50%) rotate(-2deg)}40%{transform:translateX(-50%) rotate(-1deg)}70%{transform:translateX(-50%) rotate(-2deg)}92%{transform:translateX(-50%) rotate(5deg) scale(.7)}97%,100%{visibility:hidden}}
+#tip{position:fixed;display:none;background:var(--cream);color:var(--navy);padding:8px 13px;font-size:14px;font-weight:600;clip-path:polygon(1% 0,100% 5%,99% 100%,0 95%);white-space:nowrap;pointer-events:none;z-index:3}
+#death{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#141a35cc;z-index:5;padding:16px}
 #death.on{display:flex}
-@keyframes fade{from{opacity:0}}
-#death h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(40px,11vw,150px);letter-spacing:.06em;color:#b3101c;line-height:1;text-shadow:0 0 50px #ff000066}
-#death p{font-size:clamp(15px,2vw,22px);color:#d9c9cc;max-width:36em;line-height:1.5}
-#death button{font-size:17px;padding:12px 20px}
+#card{filter:drop-shadow(0 14px 16px #000a);animation:card .8s steps(6)}
+@keyframes card{from{transform:translateY(-110vh) rotate(-14deg)}}
+#card>div{background:var(--cream);padding:12px;clip-path:polygon(0 1%,23% 0,51% 1.4%,78% 0,100% 1%,99.3% 34%,100% 68%,99.4% 100%,66% 98.8%,31% 100%,.5% 99%,1% 61%,0 32%)}
+#card section{background:var(--grain),var(--maroon);padding:clamp(28px,5vw,60px) clamp(20px,6vw,80px);text-align:center;clip-path:polygon(0 0,40% .8%,100% 0,99.6% 55%,100% 100%,52% 99%,0 100%,.5% 47%)}
+#card h2{font:clamp(34px,8vw,96px)/1.05 var(--show);color:var(--cream);text-shadow:0 5px 0 #c8442f}
+#card p{margin:20px auto 26px;font-size:clamp(15px,1.7vw,19px);line-height:1.55;max-width:32em}
+#replay{font:17px/1 var(--show);color:var(--maroon);background:var(--grain),var(--mustard);border:0;padding:16px 26px 18px;cursor:pointer;clip-path:polygon(1% 5%,99% 0,100% 94%,0 100%)}
+#replay:hover{background:var(--cream)!important}
 @media(max-width:760px){
- #boss{top:auto;bottom:max(12px,env(safe-area-inset-bottom));width:92vw}
- #left,#right{font-size:12px}#left{max-width:58vw}#left b,#clock{font-size:21px}
- #feed{top:128px;font-size:12px}#toast{top:27%}#right button{padding:7px 9px;font-size:12px}
+ :root{--panel:158px}
+ #boss{left:12px;right:64px;width:auto;transform:none}#bar div{font-size:14px}#toast{top:96px;width:max-content;max-width:90vw}
+ #info{grid-template-columns:1fr auto;gap:8px 14px;padding:6px 16px 10px}#nflag{width:54px;height:38px;border-width:4px}#next{gap:11px}#nname,#alive{font-size:17px}.s{font-size:12.5px}
+ #timer{gap:6px}#timer b{font-size:26px}#timer span{font-size:10px}
+ #stat{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;text-align:left}
+ #btns{right:10px}#snd{width:46px;height:46px;padding:0}#snd span{display:none}
 }
-@media(max-height:480px){#feed,#dmg{display:none}#left{font-size:11px}}
+@media(min-width:761px){#snd svg{display:none}}
+@media(max-height:480px){:root{--panel:76px}#timer b{font-size:26px}#nflag{width:52px;height:36px;border-width:3px}#nname,#alive{font-size:16px}.s{font-size:11.5px}#dmg{display:none}#toast{top:56px}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Города мира сражаются с наступающим 2027 годом"></canvas>
-<div class="hud" id="left"><div><b id="alive"></b></div><div id="next"></div><div id="mine"></div></div>
-<div class="hud" id="boss"><h1>2027, ПОЖИРАТЕЛЬ МИРА</h1><div id="bar">HP 100%</div><div id="dmg"></div></div>
-<div class="hud" id="right"><div id="clock"></div><div id="date"></div><button id="snd">Включить звук</button> <button id="live" hidden>В реальное время</button></div>
-<div class="hud" id="feed"></div>
-<div class="hud" id="toast" role="status"></div>
-<div class="hud" id="tip"></div>
-<div id="death" role="dialog" aria-label="Конец"><h2>ВЫ ПОГИБЛИ</h2><p id="dtext"></p><button id="replay">Пересмотреть битву за минуту</button></div>
-<script src="cities.js"></script>
-<script src="game.js?v=2"></script>
+<canvas id="c" role="img" aria-label="Бумажные города мира сражаются с наступающим 2027 годом"></canvas>
+<div id="boss"><div id="wrap"><div id="bar"><div><span>2027</span><span>HP 100%</span></div></div><div id="dmg"></div></div></div>
+<div id="btns"><button id="snd" aria-label="Включить звук"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path id="sw" d="M16 9l5 6m0-6-5 6" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span>Включить звук</span></button><button id="live" hidden>В реальное время</button></div>
+<div id="toast" role="status"></div>
+<div id="panel"><div id="rim"></div><div id="sheet"></div><div id="info">
+<div id="next"><img id="nflag" alt=""><div><div class="s">Падут следующими</div><div id="nname"></div><div class="s" id="nmore"></div></div></div>
+<div id="timer"><div><b id="hh"></b><span>часы</span></div><div><b id="mm"></b><span>минуты</span></div><div><b id="ss"></b><span>секунды</span></div></div>
+<div id="stat"><div><div class="s">Ещё держатся</div><div id="alive"></div></div><div class="s" id="mine"></div></div>
+</div></div>
+<div id="tip"></div>
+<div id="death" role="dialog" aria-label="Конец"><div id="card"><div><section><h2>Вы погибли</h2><p id="dtext"></p><button id="replay">Пересмотреть за минуту</button></section></div></div></div>
+<script src="cities.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
