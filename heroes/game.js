@@ -15,8 +15,9 @@ const qs = new URLSearchParams(location.search);
 let speed = +qs.get('speed') || 1;
 let simBase = Date.parse(qs.get('t') || '') || Date.now(), realBase = Date.now();
 let simulated = qs.has('t') || qs.has('speed');
-const now = () => simulated ? simBase + (Date.now() - realBase) * speed : Date.now();
-const setSim = (t, sp) => { simulated = true; simBase = t; realBase = Date.now(); speed = sp; };
+let wonT = null; // момент, когда босса добили: дальше время в игре стоит
+const now = () => wonT !== null ? wonT : simulated ? simBase + (Date.now() - realBase) * speed : Date.now();
+const setSim = (t, sp) => { simulated = true; simBase = t; realBase = Date.now(); speed = sp; wonT = null; };
 
 /* ───────── города и пояса ───────── */
 const regions = (() => { try { return new Intl.DisplayNames('ru', { type: 'region' }); } catch { return null; } })();
@@ -219,7 +220,7 @@ function boom(x, y, p, k = 'fire') {
   if (p > .4) confetti(k, x, y, 4 * p, 210 + 70 * p); if (p > 1) part(pick(PUFF[k === 'ice' || k === 'snow' ? 'dust' : 'smoke']), x + rnd(14, -14), y - 12, rnd(20, -20), -46, .8, .5 + p * .2, { mode: 3, r: 0 });
 }
 const text = (s, x, y, size) => { if (texts.length < 9) texts.push({ s, x, y, size, life: 1, r: rnd(.16, -.16) }); };
-let heroes = null, shake = 0, hurt = 0, push = 0, dealt = 0;
+let heroes = null, shake = 0, hurt = 0, push = 0, power = 1, wonG = 0;
 const quake = v => { if (!calm) shake = Math.min(17, Math.max(shake, v)); };
 const S = { // скорость, гравитация, мощь
   rifle: [1100, 0, .25], mg: [1150, 0, .22], bow: [600, 420, .3], spear: [540, 420, .4], snow: [500, 460, .4], grenade: [420, 520, 1.1], rocket: [450, 60, 1.35], laser: [0, 0, .6], firework: [460, 160, 1.2], cannon: [560, 380, 1.25], nuke: [320, 330, 6],
@@ -233,11 +234,14 @@ function fire(c, type = c.gun) {
   else if (v > 1000) { if (c.burst === 1) snd(type, { x, v: rnd(1.1, .45), rate: rnd(1.12, .86) }); } // звук на целую очередь, не на каждую пулю
   else snd(type === 'cannon' ? 'cannon' : pow > 1 && type !== 'grenade' ? 'rocket' : 'bow', { x, v: rnd(1.1, .6), rate: rnd(1.15, .85) });
 }
-// Общий урон мира растёт со временем, сверху добавляются видимые попадания
+// HP у всех игроков должно совпадать, поэтому урон городов зависит только от времени, а урон героев берётся из общего топа
 const NOPE = ['ИММУНИТЕТ', 'БЛОК', 'МИМО КАССЫ', 'ЩЕКОТНО'], TOTAL = 2.027e12;
-const damage = t => Math.floor(TOTAL * clamp((t - T0) / (LAST - T0), 0, 1) + dealt + (heroes ? heroes.total() : 0)), num = n => Math.floor(n).toLocaleString('ru');
-function hit(x, y, pow) { hurt = Math.min(1, hurt + pow * .12); if (pow > 1) push = Math.min(20, push + pow * 1.1); const d = pow > 1 ? rnd(9e5, 1e5) : pow * rnd(4e4, 4e3); dealt += d; if (Math.random() < (pow > 1 ? .2 : .02)) text(Math.random() < .2 ? pick(NOPE) : '-' + num(d), x, y - 10, 17 + pow * 3); }
-function nukeHit(x) { quake(17); push = 34; snd('nuke', { x }); snd('roar', { x: front + 280, delay: 2.1, v: 1.15, rate: .82 }); if (cities() && Math.random() < .5) snd('groan', { delay: 3.4 }); const y = FOOT + 10; pops.push({ x, y, t: 0 }); confetti('fire', x, y - 260, 34, 520); for (let i = 0; i < 7; i++) part(pick(PUFF.smoke), x + (i - 3) * 46, y - 10, (i - 3) * 70, -20, 1.5, .9, { mode: 3, r: 0 }); shove(x - 300, 420, 160); const d = rnd(9e8, 3e8); dealt += d; text('-' + num(d), x, y - 440, 40); say('Ядерка не помогла'); }
+const MAXHP = qs.get('room') && +qs.get('hp') || 1e13, cityDmg = t => TOTAL * clamp((t - T0) / (LAST - T0), 0, 1), hpAt = t => clamp(MAXHP - cityDmg(t) - (heroes ? heroes.total(t) : 0), 0, MAXHP);
+// чем меньше выживших, тем больнее бьют: половина ×2, треть ×3, десятая часть и меньше ×10
+const powerAt = t => { let a = 0; for (const c of CITIES) if (c.dead > t) a++; return Math.min(10, CITIES.length / Math.max(1, a)); }, mul = p => '×' + p.toFixed(1).replace('.0', '').replace('.', ',');
+const num = n => Math.floor(n).toLocaleString('ru');
+function hit(x, y, pow) { hurt = Math.min(1, hurt + pow * .12); if (pow > 1) push = Math.min(20, push + pow * 1.1); const d = pow > 1 ? rnd(9e5, 1e5) : pow * rnd(4e4, 4e3); if (Math.random() < (pow > 1 ? .2 : .02)) text(Math.random() < .2 ? pick(NOPE) : '-' + num(d * power), x, y - 10, 17 + pow * 3); }
+function nukeHit(x) { quake(17); push = 34; snd('nuke', { x }); snd('roar', { x: front + 280, delay: 2.1, v: 1.15, rate: .82 }); if (cities() && Math.random() < .5) snd('groan', { delay: 3.4 }); const y = FOOT + 10; pops.push({ x, y, t: 0 }); confetti('fire', x, y - 260, 34, 520); for (let i = 0; i < 7; i++) part(pick(PUFF.smoke), x + (i - 3) * 46, y - 10, (i - 3) * 70, -20, 1.5, .9, { mode: 3, r: 0 }); shove(x - 300, 420, 160); const d = rnd(9e8, 3e8) * power; text('-' + num(d), x, y - 440, 40); say('Ядерка не помогла'); }
 
 /* ───────── логика босса ───────── */
 let front = 0, attack = null, nextAtk = 2, stepPh = 0, chomp = 0, over = false, nukeCd = 6, bobY = 0, lastSay = -9;
@@ -265,10 +269,19 @@ function updAttack(dt) {
 function kill(c, silent) { c.state = silent ? 2 : 1; c.dt = 0; if (silent) return; if (tG - lastKill > 12) snd('roar', { x: front + 200, v: 1.1, rate: .9 }); lastKill = tG; panic = 1; snd('scream', { x: c.x, rate: rnd(1.2, .82) }); if (tG - lastSay > .7 || c === mine) say(c === mine ? `Твой город пал: ${c.name}` : `${c.name}: город пал`); }
 
 /* ───────── обновление ───────── */
+function win(t) { // босс добит. Кто зашёл позже, восстанавливает момент победы по последним ударам
+  const at = simulated ? t : Math.min(t, Math.max(T0 + (MAXHP - heroes.total(t)) / TOTAL * (LAST - T0), heroes.last())); if (at >= LAST) return;
+  wonT = at; wonG = tG; attack = null; for (const c of CITIES) if (c.dead > at) c.state = 0; heroes.won(); $('act').hidden = true;
+  say('2027 повержен!'); quake(17); snd('roar', { v: 1.2, rate: .6, force: true }); snd('nuke', { delay: 1, v: .8, force: true });
+}
+function party(dt) { // города празднуют
+  for (const c of CITIES) if (!c.state && Math.random() < dt * .7) c.k = 1;
+  if (Math.random() < dt * 5) { const x = camX + rnd(VW), y = rnd(330, 20); boom(x, y, rnd(1.5, .8), 'party'); confetti('party', x, y, 12, 330); snd('crackle', { x, v: .8 }); }
+}
 function update(dt, t) {
   tG += dt; P = Math.floor(tG * 12) / 12;
   push *= Math.exp(-dt * 2.2); hurt *= Math.exp(-dt * 5); shake *= Math.exp(-dt * 6); chomp = Math.max(0, chomp - dt * 3);
-  const p0 = stepPh; stepPh = P * 1.9; if (Math.floor(p0 / Math.PI) !== Math.floor(stepPh / Math.PI)) { quake(3); snd('step', { x: front + 200, rate: rnd(1.05, .93) }); for (let i = 0; i < 3; i++) part(pick(PUFF.dust), front + rnd(330, 40), FOOT, rnd(60, -60), -20, .6, .4, { mode: 3, r: 0 }); }
+  const won = wonT !== null, p0 = stepPh; if (!won) stepPh = P * 1.9; if (Math.floor(p0 / Math.PI) !== Math.floor(stepPh / Math.PI)) { quake(3); snd('step', { x: front + 200, rate: rnd(1.05, .93) }); for (let i = 0; i < 3; i++) part(pick(PUFF.dust), front + rnd(330, 40), FOOT, rnd(60, -60), -20, .6, .4, { mode: 3, r: 0 }); }
   bobY = -Math.abs(Math.sin(stepPh)) * 10; front = bossX(t) + push + Math.sin(stepPh) * 6;
   let alive = 0;
   for (const c of CITIES) {
@@ -276,15 +289,16 @@ function update(dt, t) {
       if (t >= c.dead) { kill(c, t - c.dead > 30000 * speed); continue; }
       alive++; const d = Math.max(0, front - c.x) / W;
       c.vx += (-c.ox * 26 - c.vx * 6) * dt; c.ox += c.vx * dt; c.rec = Math.max(0, c.rec - dt * 7); c.k = Math.max(0, c.k - dt * 1.6);
-      if ((c.cool -= dt) < 0) {
+      if (!won && (c.cool -= dt) < 0) {
         const heavy = S[c.gun][2] > 1, auto = c.gun === 'mg' || c.gun === 'rifle'; c.burst = (c.burst || 0) + 1; c.cool = (c.gun === 'mg' ? .13 : auto ? .2 : heavy ? 2.8 : 1.6) * rnd(1.4, .7) * (heavy ? 1 + d * 2 : 1);
         if (auto && c.burst > 5) { c.burst = 0; c.cool = rnd(1.8, .6) + d * 7; }
         if (shots.length < 170 * quality && c.x < front - 10) fire(c);
       }
     } else if (c.state === 1 && (c.dt += dt / 1.15) >= 1) { c.state = 2; chomp = 1; const [mx, my] = mouth(); boom(mx, my, 1.1, 'party'); confetti('party', mx, my, 12, 330); boom(c.x, c.y, .9, 'snow'); quake(5); snd('chomp', { x: mx, rate: rnd(1.1, .9) }); }
   }
-  updAttack(dt); heroes.update(dt);
-  if ((nukeCd -= dt) < 0) { nukeCd = rnd(20, 12); const n = CITIES.filter(c => c.nuke && !c.state && c.x < front - 200); if (n.length) fire(pick(n), 'nuke'); }
+  const pw = powerAt(t); if (Math.floor(pw) > Math.floor(power) && tG > 3 && !won) say(`Урон теперь ${mul(Math.floor(pw))}`); power = pw;
+  if (won) party(dt); else updAttack(dt); heroes.update(dt); if (!won && alive && hpAt(t) <= 0) win(t);
+  if (!won && (nukeCd -= dt) < 0) { nukeCd = rnd(20, 12); const n = CITIES.filter(c => c.nuke && !c.state && c.x < front - 200); if (n.length) fire(pick(n), 'nuke'); }
   for (let i = shots.length - 1; i >= 0; i--) {
     const s = shots[i]; s.t += dt; if (s.type !== 'laser') { s.x = s.x0 + s.vx * s.t; s.y = s.y0 + s.vy * s.t + .5 * s.gr * s.t * s.t; if (s.pow > 1.15 && s.type !== 'cannon' && (s.sm -= dt) < 0) { s.sm = .12 / quality; part(s.type === 'firework' ? pick(bits.party) : pick(PUFF.dust), s.x - 16, s.y, 0, 0, .5, s.type === 'firework' ? .8 : .2, { mode: 3 }); } }
     if (s.t >= s.T) { shots[i] = shots[shots.length - 1]; shots.pop(); if (s.type === 'nuke') nukeHit(s.tx); else if (s.type !== 'laser') { boom(s.tx, s.ty, s.pow, s.type === 'firework' ? 'party' : s.type === 'snow' ? 'snow' : 'fire'); hit(s.tx, s.ty, s.pow); if (s.pow > 1) snd(s.type === 'firework' ? 'crackle' : 'boom', Math.random() < .12 ? { x: s.tx, v: 2.6, rate: rnd(.7, .5) } : { x: s.tx, v: rnd(1.1, .4), rate: rnd(1.2, .72) }); } }
@@ -292,7 +306,8 @@ function update(dt, t) {
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; if ((p.life -= dt) <= 0) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; } p.vy += p.gr * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; }
   for (let i = texts.length - 1; i >= 0; i--) { texts[i].y -= 34 * dt; if ((texts[i].life -= dt * .75) <= 0) texts.splice(i, 1); }
   for (let i = pops.length - 1; i >= 0; i--) if ((pops[i].t += dt) > 2.1) pops.splice(i, 1);
-  if (!alive && t > LAST + 3500 * Math.min(speed, 30) && !over) { over = true; $('dtext').textContent = `2027 поглотил все города планеты: ${CITIES.length} из ${CITIES.length}. Нанесено урона: ${num(damage(t))}. HP босса: 100%. ` + heroes.best() + (Date.now() > LAST ? 'С Новым годом. Дальше придётся жить внутри него.' : 'Но это только повтор: в реальности кто-то ещё держится.'); $('death').classList.add('on'); snd('roar', { v: 1.2, rate: .7 }); snd('step', { delay: 1.9, v: 1.3, rate: .7 }); }
+  if (won && tG - wonG > 6 && !over) { over = true; $('dtitle').textContent = 'Мы победили'; $('dtext').textContent = `2027 повержен. Уцелело городов: ${alive} из ${CITIES.length}. ` + heroes.best() + (simulated ? 'Но это только повтор.' : 'Новый год теперь безопасен.'); $('death').classList.add('on'); }
+  if (!alive && t > LAST + 3500 * Math.min(speed, 30) && !over) { over = true; $('dtext').textContent = `2027 поглотил все города планеты: ${CITIES.length} из ${CITIES.length}. У босса осталось ${num(hpAt(t))} HP. ` + heroes.best() + (Date.now() > LAST ? 'С Новым годом. Дальше придётся жить внутри него.' : 'Но это только повтор: в реальности кто-то ещё держится.'); $('death').classList.add('on'); snd('roar', { v: 1.2, rate: .7 }); snd('step', { delay: 1.9, v: 1.3, rate: .7 }); }
   return alive;
 }
 
@@ -306,6 +321,11 @@ function strip(x1, y1, x2, y2, w, col, rim) { // бумажная полоска
 }
 function limb(x1, y1, x2, y2, x3, y3, w) { base(); strip2(x1, y1, x2, y2, w); strip2(x2, y2, x3, y3, w * .86); for (const [a, b] of [[x2, y2]]) { g.fillStyle = C.wine; g.beginPath(); g.arc(a, b, 10, 0, TAU); g.fill(); g.fillStyle = C.mustard; g.beginPath(); g.arc(a, b - 1, 8, 0, TAU); g.fill(); } }
 function strip2(x1, y1, x2, y2, w) { g.lineCap = 'round'; for (const [k, c, o] of [[w + 7, 'rgba(25,6,18,.28)', 7], [w + 8, C.cream, 0], [w, '#7c2a3f', 0]]) { g.lineWidth = k; g.strokeStyle = c; g.beginPath(); g.moveTo(x1, y1 + o); g.lineTo(x2, y2 + o); g.stroke(); } }
+function drawFallen() { // босс падает на спину
+  const p = clamp((Math.floor((tG - wonG) * 12) / 12 - .5) / 1.1, 0, 1), a = p * p * 1.32, h = 660 - BH / 2, px = front - 70 + BW / 2, cx = px + Math.sin(a) * h, cy = FOOT - Math.max(Math.cos(a) * h, BW * .3 * p), at = (x, y) => [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)];
+  if (p === 1 && !drawFallen.hit) { drawFallen.hit = true; quake(17); snd('boom', { x: cx, v: 5, rate: .5, force: true }); for (let i = -5; i <= 5; i++) part(pick(PUFF.dust), cx + i * 45, FOOT, i * 80, -40, .9, .8, { mode: 3, r: 0 }); } if (p < 1) drawFallen.hit = false;
+  put(bossSpr, cx, cy, a); put(partyHat, ...at(338 - BW / 2, 2 - BH / 2), a + .1); const [ex, ey] = at(235 - BW / 2, 92 - BH / 2); base(); g.lineCap = 'butt'; g.lineWidth = 13; g.strokeStyle = C.ink; g.beginPath(); for (const k of [-1, 1]) { g.moveTo(ex - 26, ey - 26 * k); g.lineTo(ex + 26, ey + 26 * k); } g.stroke();
+}
 function drawBoss() {
   const jx = hurt > .3 ? boil(3, 5 * hurt) : 0, x = front - 70 + jx, y = FOOT - 660 + bobY, s = Math.sin(stepPh), cc = Math.cos(stepPh), foot = FOOT + 5, tilt = boil(1, .004) + s * .008;
   limb(x + 440, y + 260, x + 525, y + 380 + s * 14, x + 490, y + 495, 44); put(claw, x + 490, y + 505, 1.9 + s * .1);
@@ -337,14 +357,14 @@ function pickTags() { // подписи только у переднего кр�
 const flakes = Array.from({ length: 70 }, () => [Math.random(), Math.random(), rnd(1, .35), rnd(1, .4)]);
 const dot = mk(16, 16, x => poly(x, disc(0, 0, 4.6, 4.6, 7, .1), '#fffaf0'), { rim: 0, sh: 1.2 });
 function draw() {
-  const target = clamp(front - VW * (VW < 900 ? .5 : .62), 0, W - VW); camX += ((camUser ?? target) - camX) * .25;
+  const target = clamp(front - VW * (wonT !== null ? .35 : VW < 900 ? .5 : .62), 0, W - VW); camX += ((camUser ?? target) - camX) * .25;
   const sx = shake * rnd(1, -1), sy = shake * rnd(1, -1); OX = (-camX + sx) * K; OY = (sy + LIFT) * K; base();
   const L = camX - 60, Rr = camX + VW + 60, vis = c => c.x > L && c.x < Rr, bg = im => { const k = im.width / W, a = Math.max(0, camX - 20), w = Math.min(W - a, VW + 40); g.drawImage(im, a * k, 0, w * k, im.height, a, -LIFT - Math.max(0, sy) - 1, w, H + LIFT + Math.abs(sy) + 3); };
   // под сорванной открыткой 2026-го лежит ночь 2027-го
   const tx = front + 225; if (tx < Rr) { bg(newW); g.lineJoin = 'round'; for (const [w, a] of [[46, .1], [30, .14], [16, .2]]) { g.strokeStyle = `rgba(8,8,24,${a})`; g.lineWidth = w; g.beginPath(); for (const e of tear) g.lineTo(tx + e[0] + 12, e[1]); g.stroke(); } poly(g, [[L - 40, -LIFT - 30], ...tear.map(e => [tx + e[0] + e[2], e[1]]), [L - 40, H + 30]], C.cream); }
   g.save(); g.beginPath(); g.moveTo(L - 40, -LIFT - 40); for (const e of tear) g.lineTo(Math.min(tx + e[0], Rr + 60), e[1]); g.lineTo(L - 40, H + 40); g.clip(); bg(oldW); g.restore();
   for (const c of order) if (c.state === 2 && vis(c)) put(half(c), c.x, c.y + 8, Math.sin(c.id) * .3, c.s);
-  if (front - 200 < Rr) drawBoss();
+  if (front - 200 < Rr) wonT === null ? drawBoss() : drawFallen();
   for (const p of pops) { const f = Math.floor(p.t * 12), a = [.15, .6, 1.18, .92, 1.05, 1], q = f < 6 ? a[f] : p.t > 1.8 ? Math.max(.1, 1 - (p.t - 1.8) * 3.2) : 1 + Math.sin(f) * .012; put(mush, p.x, p.y - 210 * q * 1.12, boil(7, .015), 1.12 * (.75 + .25 * q), 1.12 * q); }
   for (const c of order) if (c.state === 0 && vis(c)) drawCity(c);
   if (tG - tagT > .5) pickTags(); for (const c of tags) if (!c.state) put(tag(c), c.x, c.y + 31, Math.sin(c.id * 3) * .05);
@@ -367,11 +387,12 @@ const pad = n => String(n).padStart(2, '0'), hms = ms => { const s = Math.max(0,
 const set = (id, s) => { const e = $(id); if (e._s !== s) e.textContent = e._s = s; };
 const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
 function say(s) { lastSay = tG; const e = $('toast'); e.textContent = s; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
-let nz0 = null;
+let nz0;
 function hud(alive, t) {
-  set('alive', `Живы ${alive} из ${CITIES.length}`); set('dmg', `Нанесено урона: ${num(damage(t))}`);
+  set('alive', `Живы ${alive} из ${CITIES.length}`); set('dmg', `Урон ${mul(power)}`); const hp = Math.ceil(hpAt(t)); set('hp', `HP ${num(wonT === null ? Math.max(1, hp) : 0)}`); $('fill').style.transform = `scaleX(${wonT === null ? hp / MAXHP : 0})`;
   const d = new Date(t); set('mon', d.toLocaleDateString('ru', { month: 'long', year: 'numeric' }).replace(' г.', '')); set('day', String(d.getDate())); $('leaf').classList.toggle('new', d.getFullYear() > 2026);
   const fx = (front - camX) / VW; if (fx < .3) document.body.classList.add('r'); else if (fx > .4) document.body.classList.remove('r'); // босс дошёл до календаря: перевесить
+  if (wonT !== null) { nz0 = null; set('nname', 'Никто'); set('nmore', '2027 повержен'); set('time', '00:00:00'); set('mine', t < myT ? 'Ты спасён' : 'Ты уже поглощён'); return; }
   const z = zones.find(z => z.t > t);
   if (z !== nz0) { nz0 = z; if (z) { const c = z.list.includes(mine) ? mine : z.list[0], n = z.list.length - 1; set('nname', c.name); set('nmore', country(c.cc) + (n ? ` и ещё ${n} ${plural(n, 'город', 'города', 'городов')}` : '')); } else { set('nname', 'Никто'); set('nmore', 'Больше никого не осталось'); } }
   set('time', left(z ? z.t - t : 0));
@@ -385,9 +406,9 @@ cv.addEventListener('pointerleave', () => { $('tip').style.display = 'none'; hov
 function tip(e) {
   const x = e.clientX / scale + camX, y = e.clientY / scale - LIFT; let best = null, bd = 28; for (const c of CITIES) if (c.state !== 1) { const d = Math.hypot(c.x - x, c.y - y); if (d < bd) { bd = d; best = c; } }
   hover = best; const el = $('tip'); if (!best) { el.style.display = 'none'; return; }
-  el.textContent = `${best.name}, ${country(best.cc)}: ` + (best.state ? 'поглощён' : `продержится ещё ${left(best.t - now())}`); el.style.display = 'block'; el.style.left = clamp(e.clientX + 14, 4, innerWidth - el.offsetWidth - 4) + 'px'; el.style.top = Math.max(4, e.clientY - 48) + 'px';
+  el.textContent = `${best.name}, ${country(best.cc)}: ` + (best.state ? 'поглощён' : wonT !== null ? 'спасён' : `продержится ещё ${left(best.t - now())}`); el.style.display = 'block'; el.style.left = clamp(e.clientX + 14, 4, innerWidth - el.offsetWidth - 4) + 'px'; el.style.top = Math.max(4, e.clientY - 48) + 'px';
 }
-function reset() { heroes.reset(); for (const c of CITIES) { c.state = 0; c.ox = c.vx = 0; } shots.length = parts.length = texts.length = pops.length = 0; tags = []; dealt = 0; over = false; attack = null; camUser = null; $('death').classList.remove('on'); }
+function reset() { heroes.reset(); for (const c of CITIES) { c.state = 0; c.ox = c.vx = 0; } shots.length = parts.length = texts.length = pops.length = 0; tags = []; wonT = null; power = 1; $('act').hidden = false; $('dtitle').textContent = 'Вы погибли'; over = false; attack = null; camUser = null; $('death').classList.remove('on'); }
 $('replay').onclick = () => { reset(); setSim(T0 - 36e5, (LAST - T0 + 36e5) / 60000); $('live').hidden = false; };
 $('live').onclick = () => { reset(); simulated = false; speed = 1; $('live').hidden = true; };
 if (simulated) $('live').hidden = false;
@@ -444,7 +465,7 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(res
 document.fonts.load(`20px ${SHOW}`, 'Я1'); document.fonts.load('700 13px "Golos Text"', 'Яa').then(() => CITIES.forEach(c => c.tag = null));
 resize(); front = bossX(now());
 heroes = Heroes({ C, g, mk, poly, disc, star, bar, put, base, strip, boom, confetti, part, quake, snd, rnd, pick, clamp, TAU, PUFF, BURST, flags, country, num, say, texts, pops, FOOT, CITIES,
-  live: { now, sim: () => simulated, front: () => front, camX: () => camX, VW: () => VW, mouth, push: v => { push = Math.min(38, push + v); } } });
+  live: { now, power: () => power, powerAt, won: () => wonT !== null, sim: () => simulated, front: () => front, camX: () => camX, VW: () => VW, mouth, push: v => { push = Math.min(38, push + v); } } });
 document.fonts.load('700 15px "Golos Text"', 'Яa').then(heroes.clearTags); setTimeout(heroes.clearTags, 4000);
 camX = clamp(front - VW * .6, 0, W - VW); requestAnimationFrame(frame);
 })();

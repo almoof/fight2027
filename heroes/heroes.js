@@ -61,25 +61,26 @@ const okC = cc => live.now() < ends[cc];
 const names = Object.fromEntries(Object.keys(ends).map(cc => [cc, country(cc)]));
 
 /* ── сеть и состояние ── */
-const START = Date.UTC(2026, 11, 31, 16), MAX = 4e8, BAD = /ху[йеяёи]|п[иi1]зд|[её]б[аоу]|бля[дт]|пид[оа]р|fuck|nigg|cunt|гитлер|hitler/i;
+const START = Date.UTC(2026, 11, 31, 16), MAX = 1.5e8, BAD = /ху[йеяёи]|п[иi1]зд|[её]б[аоу]|бля[дт]|пид[оа]р|fuck|nigg|cunt|гитлер|hitler/i;
 const clean = s => String(s).replace(/[^\p{L}\p{N} _.\-!]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 const ROOM = `ny-b7e41c${(qs.get('room') || '').replace(/\W/g, '')}/`, SK = 'hero' + ROOM;
-const all = new Map(); let sum = 0, net = null, me = store(SK), joined = false, dirty = false, sent = 0, conns = 0;
+const all = new Map(); let sum = 0, lastT = 0, net = null, me = store(SK), joined = false, dirty = false, sent = 0, conns = 0;
 if (!me || !/^[a-f0-9]{16}$/.test(me.id)) me = { id: Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join(''), n: '', c: '', h: pick(KEYS), d: 0 };
-const cap = () => Math.max(1e9, (Date.now() - START) / 1000 * MAX);
+const cap = () => Math.max(1e9, (Date.now() - START) / 1000 * MAX * live.powerAt(Date.now())); // больше человек накликать не успеет
 function take(id, s, retained, cached) {
   if (!/^[a-f0-9]{16}$/.test(id) || !s) return; let o; try { o = JSON.parse(s); } catch { return; }
   if (!o || typeof o.d !== 'number' || !(o.d >= 0) || o.d > cap() || !H[o.h] || !ends[o.c] || typeof o.n !== 'string') return;
   const n = clean(o.n); if (!n) return; const old = all.get(id); if (!old && all.size > 4000) return;
   if (id === me.id) { if (o.d > me.d) { me.d = Math.floor(o.d); store(SK, me); } return; }
   const r = old || { id, d: 0, seen: 0, t: 0 }, gain = Math.floor(o.d) - r.d; if (gain < 0 && !cached) { if (!retained && !r.hid) r.seen = Date.now(); return; }
+  if (+o.t && o.t < Date.now() + 5000) lastT = Math.max(lastT, +o.t);
   Object.assign(r, { n: BAD.test(n) ? 'Герой' : n, c: o.c, h: o.h, d: r.d + Math.max(0, gain) }); sum += Math.max(0, gain); all.set(id, r);
   const fresh = !retained && !cached || Math.abs(Date.now() - (+o.t || 0)) < 70000 && !cached; if (fresh) r.seen = Date.now();
   if (old && !retained && !cached && gain > 0) { const a = actors.get(id); if (a) volley(a, gain); }
 }
 function publish(force) {
-  if (!joined || live.sim() || !net) return; const t = Date.now(); if (!force && !(dirty && t - sent > 1500) && t - sent < 25000) return;
+  if (!joined || live.sim() || !net || live.won() && !dirty) return; const t = Date.now(); if (!force && !(dirty && t - sent > 1500) && t - sent < 25000) return;
   if (net.pub(me.id, JSON.stringify({ n: me.n, c: me.c, h: me.h, d: Math.floor(me.d), t })).some(Boolean)) { sent = t; dirty = false; }
 }
 function connect() {
@@ -100,12 +101,12 @@ function strike(a, dmg, crit) {
 }
 let loudT = 0; const loud = () => { const t = performance.now(); if (t - loudT < 130) return false; loudT = t; return true; };
 function volley(a, gain) { // чужой урон приходит пачкой раз в полторы секунды, показываем его серией ударов
-  const n = clamp(Math.round(gain / 16e6), 1, 5); for (let i = 0; i < n; i++) setTimeout(() => { if (actors.get(a.r.id) === a && a.eat < 0) strike(a, gain / n, gain / n > 6e7 ? 1 : 0); }, i * 230);
+  const u = live.power(), n = clamp(Math.round(gain / 16e6 / u), 1, 5); for (let i = 0; i < n; i++) setTimeout(() => { if (actors.get(a.r.id) === a && a.eat < 0) strike(a, gain / n, gain / n > 6e7 * u ? 1 : 0); }, i * 230);
 }
 function attack() {
-  if (!joined || !okC(me.c)) return; const a = actors.get(me.id), t = performance.now(); if (!a || a.eat >= 0 || t - ready < 60) return; ready = t; // 60 мс только против автокликеров
-  const q = Math.random(), crit = q < .015 ? 2 : q < .135 ? 1 : 0, d = Math.floor(rnd(16e6, 8e6) * [1, 4, 20][crit]);
-  if (live.sim()) simD += d; else { me.d += d; dirty = true; }
+  if (!joined || live.won() || !okC(me.c)) return; const a = actors.get(me.id), t = performance.now(); if (!a || a.eat >= 0 || t - ready < 60) return; ready = t; // 60 мс только против автокликеров
+  const q = Math.random(), crit = q < .015 ? 2 : q < .135 ? 1 : 0, d = Math.floor(rnd(16e6, 8e6) * [1, 4, 20][crit] * live.power());
+  if (live.sim()) simD += d; else { me.d = Math.min(me.d + d, Math.max(me.d, cap())); lastT = Date.now(); dirty = true; }
   strike(a, d, crit); mineText();
   const b = $('atk'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
 }
@@ -178,5 +179,7 @@ addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && joined
 $('topbtn').onclick = () => { $('top').hidden = !$('top').hidden; $('topbtn').setAttribute('aria-expanded', !$('top').hidden); };
 if (innerWidth < 1150) { $('top').hidden = true; $('topbtn').setAttribute('aria-expanded', false); }
 addEventListener('pagehide', () => { if (dirty) store(SK, me); publish(true); }); connect(); if (me.n && H[me.h] && okC(me.c)) { joined = true; } shown(); board(); setInterval(board, 1500);
-return { update, draw, total: () => sum + me.d, best: () => { const r = ranking()[0]; return r ? `Главный герой битвы: ${r.n} (${names[r.c]}), ${short(r.d)} урона. ` : ''; }, reset: () => { actors.clear(); simD = 0; setTimeout(mineText); }, clearTags: () => tags.clear() };
+return { update, draw, last: () => lastT, won: () => { publish(true); if ($('form').open) $('form').close(); },
+  // в повторе общий урон растёт так, будто его наносили равномерно
+  total: t => live.sim() ? (sum + me.d) * clamp((t - START) / Math.max(1, (lastT || Date.now()) - START), 0, 1) + simD : sum + me.d, best: () => { const r = ranking()[0]; return r ? `Главный герой битвы: ${r.n} (${names[r.c]}), ${short(r.d)} урона. ` : ''; }, reset: () => { actors.clear(); simD = 0; setTimeout(mineText); }, clearTags: () => tags.clear() };
 };
