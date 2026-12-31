@@ -224,16 +224,18 @@ const S = { // скорость, гравитация, мощь
 };
 function fire(c, type = c.gun) {
   const [v, gr, pow] = S[type], x = c.x + c.ox + 24 * c.s, y = c.y, tx = front + rnd(330, 45), ty = FOOT - rnd(525, 95); if (tx < x + 10) return; c.rec = 1;
-  if (type === 'laser') { shots.push({ type, x, y, tx, ty, t: 0, T: .26, pow, x0: x, y0: y }); boom(tx, ty, .6, 'green'); hit(tx, ty, pow); snd('zap'); return; }
+  if (type === 'laser') { shots.push({ type, x, y, tx, ty, t: 0, T: .26, pow, x0: x, y0: y }); boom(tx, ty, .6, 'green'); hit(tx, ty, pow); snd('laser', { x }); return; }
   const T = Math.hypot(tx - x, ty - y) / v; shots.push({ type, x, y, x0: x, y0: y, tx, ty, t: 0, T, pow, vx: (tx - x) / T, vy: (ty - y - .5 * gr * T * T) / T, gr, sm: 0 });
   if (v > 1000) part(pick(BURST.fire), x + 9, y - 2, 0, 0, .09, .16, { mode: 2 }); else if (pow > 1) part(pick(PUFF.dust), x - 30, y, -50, -10, .45, .28, { mode: 3, r: 0 });
-  snd(v > 1000 ? 'shot' : pow > 1 ? 'thump' : 'whip');
+  if (type === 'nuke') { snd('falling', { x: tx, delay: Math.max(0, T - 1.9), rate: Math.max(1, 1.9 / T) }); snd('rocket', { x, v: .4, rate: .6 }); if (cities() > 5) snd('ura', { delay: .3 }); }
+  else if (v > 1000) { if (c.burst === 1) snd(type, { x, v: rnd(1.1, .45), rate: rnd(1.12, .86) }); } // звук на целую очередь, не на каждую пулю
+  else snd(type === 'cannon' ? 'cannon' : pow > 1 && type !== 'grenade' ? 'rocket' : 'bow', { x, v: rnd(1.1, .6), rate: rnd(1.15, .85) });
 }
 // Общий урон мира растёт со временем, сверху добавляются видимые попадания
 const NOPE = ['ИММУНИТЕТ', 'БЛОК', 'МИМО КАССЫ', 'ЩЕКОТНО'], TOTAL = 2.027e12;
 const damage = t => Math.floor(TOTAL * clamp((t - T0) / (LAST - T0), 0, 1) + dealt), num = n => Math.floor(n).toLocaleString('ru');
 function hit(x, y, pow) { hurt = Math.min(1, hurt + pow * .12); if (pow > 1) push = Math.min(20, push + pow * 1.1); const d = pow > 1 ? rnd(9e5, 1e5) : pow * rnd(4e4, 4e3); dealt += d; if (Math.random() < (pow > 1 ? .2 : .02)) text(Math.random() < .2 ? pick(NOPE) : '-' + num(d), x, y - 10, 17 + pow * 3); }
-function nukeHit(x) { quake(17); push = 34; snd('nuke'); const y = FOOT + 10; pops.push({ x, y, t: 0 }); confetti('fire', x, y - 260, 34, 520); for (let i = 0; i < 7; i++) part(pick(PUFF.smoke), x + (i - 3) * 46, y - 10, (i - 3) * 70, -20, 1.5, .9, { mode: 3, r: 0 }); shove(x - 300, 420, 160); const d = rnd(9e8, 3e8); dealt += d; texts.length = 0; text('-' + num(d), x, y - 440, 40); say('Ядерка не помогла'); }
+function nukeHit(x) { quake(17); push = 34; snd('nuke', { x }); snd('roar', { x: front + 280, delay: 2.1, v: 1.15, rate: .82 }); if (cities()) snd('groan', { delay: 3.4 }); const y = FOOT + 10; pops.push({ x, y, t: 0 }); confetti('fire', x, y - 260, 34, 520); for (let i = 0; i < 7; i++) part(pick(PUFF.smoke), x + (i - 3) * 46, y - 10, (i - 3) * 70, -20, 1.5, .9, { mode: 3, r: 0 }); shove(x - 300, 420, 160); const d = rnd(9e8, 3e8); dealt += d; texts.length = 0; text('-' + num(d), x, y - 440, 40); say('Ядерка не помогла'); }
 
 /* ───────── логика босса ───────── */
 let front = 0, attack = null, nextAtk = 2, stepPh = 0, chomp = 0, over = false, nukeCd = 6, bobY = 0, lastSay = -9;
@@ -245,24 +247,26 @@ function bossX(t) {
 const mouth = () => [front + 283, FOOT - 423 + bobY];
 function startAttack() {
   const live = CITIES.filter(c => !c.state && c.x < front && c.x > front - 520), r = Math.random(); if (!live.length) return; const c = pick(live);
-  attack = r < .4 ? { k: 'slam', t: 0, T: 1.3 } : r < .72 ? { k: 'breath', t: 0, T: 2 } : { k: 'beam', t: 0, T: 1.5, a: front - 60, b: Math.max(30, c.x - 150), y: c.y }; if (attack.k === 'breath') snd('wind');
+  attack = r < .4 ? { k: 'slam', t: 0, T: 1.3 } : r < .72 ? { k: 'breath', t: 0, T: 2 } : { k: 'beam', t: 0, T: 1.5, a: front - 60, b: Math.max(30, c.x - 150), y: c.y }; const bx = { x: front + 200 };
+  if (attack.k === 'breath') snd('breath', bx); else if (attack.k === 'beam') snd('beam', bx); else snd('swing', { ...bx, delay: .1 });
+  if ((roars = !roars)) snd('roar', { ...bx, rate: rnd(1.08, .85) });
 }
 function shove(x, rad, f) { for (const c of CITIES) if (!c.state) { const d = Math.abs(c.x - x); if (d < rad) { c.vx -= f * (1 - d / rad); c.k = 1; } } }
 function updAttack(dt) {
   if (!attack) { if ((nextAtk -= dt) < 0) { startAttack(); nextAtk = rnd(4, 1.8); } return; }
   const a = attack, p0 = a.t / a.T, p = (a.t += dt) / a.T;
-  if (a.k === 'slam' && p0 < .6 && p >= .6) { const x = front - 95; quake(13); snd('boom'); boom(x, FOOT - 40, 2.4, 'snow'); for (let i = -4; i <= 4; i++) part(pick(PUFF.dust), x + i * 30, FOOT - 20, i * 95, -30, .75, .6, { mode: 3, r: 0 }); shove(x, 330, 260); }
+  if (a.k === 'slam' && p0 < .6 && p >= .6) { const x = front - 95; quake(13); snd('step', { x, v: 1.35, rate: .8 }); snd('boom', { x, v: 4.2, rate: .55, force: true }); boom(x, FOOT - 40, 2.4, 'snow'); for (let i = -4; i <= 4; i++) part(pick(PUFF.dust), x + i * 30, FOOT - 20, i * 95, -30, .75, .6, { mode: 3, r: 0 }); shove(x, 330, 260); }
   if (a.k === 'breath' && p > .12) { const [mx, my] = mouth(); for (let i = 0; i < 2; i++) part(pick(flake), mx - 60, my + rnd(24, -24), -rnd(640, 380), rnd(330, 110), rnd(1, .6), rnd(1.05, .4), { vr: rnd(7, -7), mode: 1 }); if (Math.random() < dt * 7) shove(front - rnd(420, 40), 130, 70); }
-  if (a.k === 'beam' && p > .2) { a.x = a.a + (a.b - a.a) * (p - .2) / .8; if ((a.n = (a.n || 0) - dt) < 0) { a.n = .1; boom(a.x, a.y + 8, 1.05); shove(a.x, 80, 120); quake(4); snd('thump'); } }
+  if (a.k === 'beam' && p > .2) { a.x = a.a + (a.b - a.a) * (p - .2) / .8; if ((a.n = (a.n || 0) - dt) < 0) { a.n = .1; boom(a.x, a.y + 8, 1.05); shove(a.x, 80, 120); quake(4); snd('boom', { x: a.x, v: 1.5, rate: rnd(1.3, 1) }); } }
   if (p >= 1) attack = null;
 }
-function kill(c, silent) { c.state = silent ? 2 : 1; c.dt = 0; if (silent) return; snd('scream'); if (tG - lastSay > .7 || c === mine) say(c === mine ? `Твой город пал: ${c.name}` : `${c.name}: город пал`); }
+function kill(c, silent) { c.state = silent ? 2 : 1; c.dt = 0; if (silent) return; if (tG - lastKill > 12) snd('roar', { x: front + 200, v: 1.1, rate: .9 }); lastKill = tG; panic = 1; snd('scream', { x: c.x, rate: rnd(1.2, .82) }); if (tG - lastSay > .7 || c === mine) say(c === mine ? `Твой город пал: ${c.name}` : `${c.name}: город пал`); }
 
 /* ───────── обновление ───────── */
 function update(dt, t) {
   tG += dt; P = Math.floor(tG * 12) / 12;
   push *= Math.exp(-dt * 2.2); hurt *= Math.exp(-dt * 5); shake *= Math.exp(-dt * 6); chomp = Math.max(0, chomp - dt * 3);
-  const p0 = stepPh; stepPh = P * 1.9; if (Math.floor(p0 / Math.PI) !== Math.floor(stepPh / Math.PI)) { quake(3); snd('step'); for (let i = 0; i < 3; i++) part(pick(PUFF.dust), front + rnd(330, 40), FOOT, rnd(60, -60), -20, .6, .4, { mode: 3, r: 0 }); }
+  const p0 = stepPh; stepPh = P * 1.9; if (Math.floor(p0 / Math.PI) !== Math.floor(stepPh / Math.PI)) { quake(3); snd('step', { x: front + 200, rate: rnd(1.05, .93) }); for (let i = 0; i < 3; i++) part(pick(PUFF.dust), front + rnd(330, 40), FOOT, rnd(60, -60), -20, .6, .4, { mode: 3, r: 0 }); }
   bobY = -Math.abs(Math.sin(stepPh)) * 10; front = bossX(t) + push + Math.sin(stepPh) * 6;
   let alive = 0;
   for (const c of CITIES) {
@@ -275,18 +279,18 @@ function update(dt, t) {
         if (auto && c.burst > 5) { c.burst = 0; c.cool = rnd(1.8, .6) + d * 7; }
         if (shots.length < 170 * quality && c.x < front - 10) fire(c);
       }
-    } else if (c.state === 1 && (c.dt += dt / 1.15) >= 1) { c.state = 2; chomp = 1; const [mx, my] = mouth(); boom(mx, my, 1.1, 'party'); confetti('party', mx, my, 12, 330); boom(c.x, c.y, .9, 'snow'); quake(5); snd('chomp'); }
+    } else if (c.state === 1 && (c.dt += dt / 1.15) >= 1) { c.state = 2; chomp = 1; const [mx, my] = mouth(); boom(mx, my, 1.1, 'party'); confetti('party', mx, my, 12, 330); boom(c.x, c.y, .9, 'snow'); quake(5); snd('chomp', { x: mx, rate: rnd(1.1, .9) }); }
   }
   updAttack(dt);
   if ((nukeCd -= dt) < 0) { nukeCd = rnd(20, 12); const n = CITIES.filter(c => c.nuke && !c.state && c.x < front - 200); if (n.length) fire(pick(n), 'nuke'); }
   for (let i = shots.length - 1; i >= 0; i--) {
     const s = shots[i]; s.t += dt; if (s.type !== 'laser') { s.x = s.x0 + s.vx * s.t; s.y = s.y0 + s.vy * s.t + .5 * s.gr * s.t * s.t; if (s.pow > 1.15 && s.type !== 'cannon' && (s.sm -= dt) < 0) { s.sm = .12 / quality; part(s.type === 'firework' ? pick(bits.party) : pick(PUFF.dust), s.x - 16, s.y, 0, 0, .5, s.type === 'firework' ? .8 : .2, { mode: 3 }); } }
-    if (s.t >= s.T) { shots[i] = shots[shots.length - 1]; shots.pop(); if (s.type === 'nuke') nukeHit(s.tx); else if (s.type !== 'laser') { boom(s.tx, s.ty, s.pow, s.type === 'firework' ? 'party' : s.type === 'snow' ? 'snow' : 'fire'); hit(s.tx, s.ty, s.pow); if (s.pow > 1) snd('boom'); } }
+    if (s.t >= s.T) { shots[i] = shots[shots.length - 1]; shots.pop(); if (s.type === 'nuke') nukeHit(s.tx); else if (s.type !== 'laser') { boom(s.tx, s.ty, s.pow, s.type === 'firework' ? 'party' : s.type === 'snow' ? 'snow' : 'fire'); hit(s.tx, s.ty, s.pow); if (s.pow > 1) snd(s.type === 'firework' ? 'crackle' : 'boom', Math.random() < .12 ? { x: s.tx, v: 2.6, rate: rnd(.7, .5) } : { x: s.tx, v: rnd(1.1, .4), rate: rnd(1.2, .72) }); } }
   }
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; if ((p.life -= dt) <= 0) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; } p.vy += p.gr * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; }
   for (let i = texts.length - 1; i >= 0; i--) { texts[i].y -= 34 * dt; if ((texts[i].life -= dt * .75) <= 0) texts.splice(i, 1); }
   for (let i = pops.length - 1; i >= 0; i--) if ((pops[i].t += dt) > 2.1) pops.splice(i, 1);
-  if (!alive && t > LAST + 3500 * Math.min(speed, 30) && !over) { over = true; $('dtext').textContent = `2027 поглотил все города планеты: ${CITIES.length} из ${CITIES.length}. Нанесено урона: ${num(damage(t))}. HP босса: 100%. ` + (Date.now() > LAST ? 'С Новым годом. Дальше придётся жить внутри него.' : 'Но это только повтор: в реальности кто-то ещё держится.'); $('death').classList.add('on'); snd('nuke'); }
+  if (!alive && t > LAST + 3500 * Math.min(speed, 30) && !over) { over = true; $('dtext').textContent = `2027 поглотил все города планеты: ${CITIES.length} из ${CITIES.length}. Нанесено урона: ${num(damage(t))}. HP босса: 100%. ` + (Date.now() > LAST ? 'С Новым годом. Дальше придётся жить внутри него.' : 'Но это только повтор: в реальности кто-то ещё держится.'); $('death').classList.add('on'); snd('roar', { v: 1.2, rate: .7 }); snd('step', { delay: 1.9, v: 1.3, rate: .7 }); }
   return alive;
 }
 
@@ -386,27 +390,52 @@ $('live').onclick = () => { reset(); simulated = false; speed = 1; $('live').hid
 if (simulated) $('live').hidden = false;
 
 /* ───────── звук ───────── */
-let ac = null, out, noise, sndOn = false; const lastS = {};
-const GAP = { shot: .07, whip: .15, thump: .12, boom: .13, zap: .15, step: .3, scream: .15, chomp: .15, nuke: 2, wind: 1 };
-$('snd').onclick = () => {
-  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); const cp = ac.createDynamicsCompressor(); out.connect(cp).connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  sndOn = !sndOn; sndOn ? ac.resume() : ac.suspend(); out.gain.value = .5; const s = sndOn ? 'Выключить звук' : 'Включить звук'; $('snd').querySelector('span').textContent = s; $('snd').setAttribute('aria-label', s); $('sw').setAttribute('d', sndOn ? 'M16 8q4 4 0 8m3-11q7 7 0 14' : 'M16 9l5 6m0-6-5 6');
-};
-function nz(f0, f1, len, vol, at = 0, type = 'lowpass') { const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = noise; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(v).connect(out); s.start(t, Math.random()); s.stop(t + len); }
-function tone(type, f0, f1, len, vol) { const t = ac.currentTime, o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(v).connect(out); o.start(t); o.stop(t + len); }
-const rip = (n, vol) => { for (let i = 0; i < n; i++) nz(2500 + i * 350, 1800, .05, vol, i * .035, 'bandpass'); }; // треск рвущейся бумаги
-function snd(n) {
-  if (!sndOn || ac.currentTime - (lastS[n] ?? -9) < GAP[n]) return; lastS[n] = ac.currentTime;
-  if (n === 'shot') nz(3000, 900, .05, .13); else if (n === 'whip') nz(1800, 500, .12, .08); else if (n === 'thump') nz(600, 90, .2, .28); else if (n === 'boom') { nz(700, 60, .4, .45); rip(3, .1); }
-  else if (n === 'zap') tone('triangle', 1300, 300, .16, .1); else if (n === 'step') { tone('sine', 75, 32, .3, .6); nz(500, 120, .18, .25); } else if (n === 'scream') tone('triangle', 900, 200, .7, .1);
-  else if (n === 'chomp') { rip(9, .4); tone('triangle', 130, 50, .3, .4); } else if (n === 'nuke') { nz(1500, 40, 1.6, .8); tone('sine', 65, 24, 1.6, .8); rip(16, .3); } else if (n === 'wind') nz(2600, 400, 1.8, .25);
+// Сэмплы синтезирует synth.js в отдельном потоке. Шины: field (бой и толпа, приглушается под ударами) и big (босс и большие взрывы)
+let ac = null, sndOn = false, field, big, wet, master, roars = false, lastKill = -99, panic = 0, uraT = 14, voices = 0;
+const bank = {}, loops = {}, lastS = {}, cities = () => CITIES.reduce((n, c) => n + (c.state === 0), 0);
+// имя: [громкость, пауза между повторами, доля эха, крупный ли звук]
+const MIX = { step: [.62, .5, .3, 1], boom: [.13, .2, .3], rifle: [.085, .4, .2], mg: [.085, .45, .2], rocket: [.07, .45, .25], cannon: [.15, .45, .35], bow: [.06, .35, .1], laser: [.045, .7, .25], crackle: [.11, .7, .4], roar: [.34, 2.2, .45, 1], chomp: [.42, .22, .3, 1], scream: [.1, .24, .4], swing: [.28, .5, .2, 1], breath: [.24, 1, .35, 1], beam: [.17, 1, .3, 1], falling: [.1, 2, .4, 1], nuke: [1, 3, .5, 1], ura: [.26, 8, .4], groan: [.24, 5, .4] };
+const node = (v, to) => { const n = ac.createGain(); n.gain.value = v; n.connect(to); return n; };
+const volume = () => { const v = +$('vol').value / 100; return v * v * 1.7; };
+function initSound() {
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const clip = ac.createWaveShaper(), lim = ac.createDynamicsCompressor(), an = ac.createAnalyser(); an.fftSize = 32768;
+  clip.curve = Float32Array.from({ length: 2049 }, (_, i) => { const x = i / 1024 - 1, a = Math.abs(x); return Math.sign(x) * (a < .6 ? a : .6 + .25 * Math.tanh((a - .6) / .25)); }); // мягкий потолок, выше 0.85 сигнал не поднимется
+  lim.threshold.value = -5; lim.knee.value = 5; lim.ratio.value = 8; lim.attack.value = .004; lim.release.value = .22;
+  master = ac.createGain(); master.gain.value = volume(); lim.connect(clip).connect(master).connect(an).connect(ac.destination);
+  field = node(1, lim); big = node(1, lim); wet = node(.6, lim); window.__audio = { ac, an, bank };
+  const w = new Worker('synth.js?v=6'); w.onmessage = ({ data: { name, v, sr } }) => {
+    const mk = (ch, rate) => { const b = ac.createBuffer(ch.length, ch[0].length, rate); ch.forEach((a, i) => b.copyToChannel(a, i)); return b; };
+    if (name === 'reverb') { const k = sr / ac.sampleRate, c = ac.createConvolver(); c.buffer = mk(v[0].map(a => Float32Array.from({ length: Math.floor((a.length - 1) / k) }, (_, i) => { const q = i * k, j = Math.floor(q); return a[j] + ((a[j + 1] || 0) - a[j]) * (q - j); })), ac.sampleRate); const old = wet; wet = node(1, c); c.connect(old); return; }
+    bank[name] = v.map(ch => mk(ch, sr));
+    if (['bed', 'crowd', 'wind'].includes(name)) { const s = ac.createBufferSource(); s.buffer = bank[name][0]; s.loop = true; loops[name] = node(0, field); s.connect(loops[name]); s.start(); }
+  }; w.postMessage(0);
 }
+function duck(to, hold, back) { const g = field.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, .03); g.setTargetAtTime(1, t + hold, back); }
+function snd(name, { x = null, v = 1, rate = 1, delay = 0, force = false } = {}) {
+  if (!sndOn || !bank[name]) return; const [vol, gap, send, isBig] = MIX[name], t = ac.currentTime; if (!force && t - (lastS[name] ?? -9) < gap || voices > (isBig ? 34 : 24)) return; lastS[name] = t;
+  const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = pick(bank[name]); s.playbackRate.value = rate; a.gain.value = vol * v; s.connect(a);
+  let o = a; if (x !== null && ac.createStereoPanner) { o = ac.createStereoPanner(); o.pan.value = clamp((x - camX) / VW * 2 - 1, -1, 1) * .7; a.connect(o); }
+  o.connect(isBig ? big : field); const e = node(send, wet); o.connect(e); voices++; s.onended = () => { voices--; o.disconnect(); e.disconnect(); }; s.start(t + delay);
+  if (name === 'nuke') duck(.1, 1.3, 1.1); else if (name === 'step') duck(.68, .16, .22); else if (name === 'roar' && !delay) duck(.55, .9, .4);
+}
+function ambience(alive) { // гомон тише, когда живых меньше, и громче, когда города едят
+  if (!sndOn) return; const t = ac.currentTime, k = Math.sqrt(alive / CITIES.length), to = (n, v) => loops[n] && loops[n].gain.setTargetAtTime(v, t, .35); panic *= .98;
+  to('crowd', alive ? .05 + .1 * k + .2 * panic : 0); to('bed', alive ? .07 + .1 * k : 0); to('wind', alive ? .03 : .25);
+  if ((uraT -= .1) < 0) { uraT = rnd(34, 20); if (alive > 5) snd('ura', { v: .5 + .5 * k }); }
+}
+$('vol').value = localStorage.getItem('vol') ?? 60;
+$('vol').oninput = () => { localStorage.setItem('vol', $('vol').value); if (ac) master.gain.setTargetAtTime(volume(), ac.currentTime, .03); };
+$('snd').onclick = () => {
+  if (!ac) initSound(); sndOn = !sndOn; sndOn ? ac.resume() : ac.suspend(); $('vol').hidden = !sndOn; const s = sndOn ? 'Выключить звук' : 'Включить звук'; $('snd').querySelector('span').textContent = s; $('snd').setAttribute('aria-label', s); $('sw').setAttribute('d', sndOn ? 'M16 8q4 4 0 8m3-11q7 7 0 14' : 'M16 9l5 6m0-6-5 6');
+};
+document.addEventListener('visibilitychange', () => { if (ac && sndOn) document.hidden ? ac.suspend() : ac.resume(); });
 
 /* ───────── цикл: 24 кадра в секунду, позы на 12 ───────── */
 let prev = performance.now(), hudT = 0, cost = 0, n = 0;
 function frame(ts) {
   requestAnimationFrame(frame); const raw = (ts - prev) / 1000; if (raw < 1 / 24 - .004 && !(pointer.down && raw > .014)) return; prev = ts;
-  const a = performance.now(), t = now(), alive = update(clamp(raw, 0, .09), t); draw(); if (ts - hudT > 100) { hudT = ts; hud(alive, t); }
+  const a = performance.now(), t = now(), alive = update(clamp(raw, 0, .09), t); draw(); if (ts - hudT > 100) { hudT = ts; hud(alive, t); ambience(alive); }
   cost += Math.max(performance.now() - a, raw < .25 ? (raw - .05) * 1000 : 0); if (++n === 48) { window.__ms = cost / n; if (window.__ms > 26 && quality > .45) { quality -= .25; if (quality < .7 && dpr > 1) resize(); } cost = n = 0; }
 }
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 120); });
