@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мы победили 2027: итоги битвы</title>
+<meta name="description" content="Кто и сколько урона нанёс боссу 2027, какие города уцелели и как всё закончилось.">
+<meta property="og:title" content="Мы победили 2027">
+<meta property="og:description" content="10 триллионов HP снесены. Топ героев, уцелевшие города и вся статистика битвы.">
+<meta property="og:image" content="https://almoof.github.io/fight2027/results/win.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 6 28 3l1 25-25 1z' fill='%236d2438'/><path d='m16 7 8 5 1 8-8 6-9-4-1-9z' fill='%23f4e7c8'/><path d='m12 12 9 9m0-9-9 9' stroke='%23c8442f' stroke-width='3' fill='none'/></svg>">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--navy:#1b2447;--ink:#141a35;--cream:#f4e7c8;--paper:#fff6df;--red:#c8442f;--blue:#3766b0;--mustard:#e8ac35;--soft:#65566a;--show:"Dela Gothic One","Arial Black",sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--navy);color:var(--cream);font:17px/1.5 "Golos Text",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{position:relative;background:#11162d;overflow:hidden}
+header img{display:block;width:100%;height:min(47.5vw,760px);object-fit:cover;object-position:0 50%}
+header div{position:absolute;left:45%;right:max(24px,4vw);top:11%}
+h1{font:clamp(34px,5.6vw,92px)/1.02 var(--show);text-wrap:balance;text-shadow:0 .05em 0 var(--red)}
+header p{margin-top:1em;max-width:34em;font-size:clamp(15px,1.35vw,20px)}
+main{max-width:1080px;margin:0 auto;padding:0 20px 72px}
+section{margin-top:64px}
+h2{font:clamp(24px,3.4vw,38px)/1.12 var(--show);text-wrap:balance}
+h2+p{margin:10px 0 0;max-width:40em}
+.paper{margin-top:22px;background:var(--paper);color:var(--navy);padding:28px clamp(16px,3.4vw,36px) 30px;clip-path:polygon(0 4px,23% 0,51% 5px,78% 0,100% 4px,calc(100% - 4px) 34%,100% 68%,calc(100% - 3px) 100%,66% calc(100% - 5px),31% 100%,3px calc(100% - 4px),5px 61%,0 32%)}
+/* кто снёс HP */
+#split{display:flex;gap:2px;height:44px}#split i{display:block}#split i:last-child{border-radius:0 4px 4px 0}
+#legend{display:flex;justify-content:space-between;gap:24px;margin-top:14px}#legend div:last-child{text-align:right}
+#legend b{display:block;font:clamp(20px,3vw,32px)/1.2 var(--show)}#legend span:before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--c)}
+/* топ */
+ol{list-style:none;padding:0}
+#top li{display:grid;grid-template-columns:28px 58px minmax(0,1fr) 112px;column-gap:12px;align-items:center;padding:9px 0}
+#top li+li{border-top:1px solid #1b244722}
+.pos{text-align:right;color:var(--soft);font-weight:600}#top li:nth-child(-n+3) .pos{font:22px/1 var(--show);color:var(--red)}
+#top .pic{width:58px;height:58px}
+.nick{font-weight:700;font-size:18px;overflow-wrap:anywhere}.sub{font-size:14px;color:var(--soft);line-height:1.35}.flag{width:21px;height:14px;object-fit:cover;vertical-align:-1px;margin-right:6px}
+.num{text-align:right;white-space:nowrap}.num b{font-size:18px}
+.bar{height:10px;margin-top:6px;background:#1b244714;border-radius:0 4px 4px 0}.bar i{display:block;height:100%;min-width:2px;background:var(--red);border-radius:0 4px 4px 0}
+/* города */
+#alive{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+#alive div{background:var(--mustard);color:var(--ink);padding:18px 18px 20px;clip-path:polygon(0 3%,48% 0,100% 2%,99% 97%,55% 100%,1% 98%)}
+#alive img{width:60px;height:40px;object-fit:cover;display:block;margin-bottom:12px}#alive b{display:block;font:clamp(18px,2.4vw,25px)/1.15 var(--show)}#alive span{font-size:15px;line-height:1.35;display:block;margin-top:5px}
+#fell{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}#fell img{width:30px;height:20px;object-fit:cover;filter:grayscale(.7) brightness(.85)}#fell img:hover{filter:none}
+.cap{margin-top:30px;font-weight:600}
+/* страны и герои */
+#two{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px}h3{font-size:18px;margin-bottom:8px}
+#two li{display:grid;grid-template-columns:30px 1fr auto;gap:0 10px;align-items:center;padding:6px 0;font-size:16px}#two .bar{grid-column:2/4;margin-top:3px}#two img{width:30px;height:30px;object-fit:contain}#two img.f{height:20px;object-fit:cover}
+#facts{margin-top:20px;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:22px 48px}#facts b{display:block;font:clamp(21px,2.6vw,29px)/1.2 var(--show);color:var(--mustard)}
+footer{margin-top:64px;padding-top:22px;border-top:2px dashed #f4e7c855;font-size:15px;color:#d8cdb8}footer p{max-width:46em}footer p+p{margin-top:10px}a{color:var(--mustard);text-underline-offset:3px}a:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+@media(max-width:760px){header img{height:62vw;object-position:22% 50%}header div{position:static;padding:22px 20px 0}header{background:var(--navy)}h1{font-size:clamp(38px,12vw,60px)}header p{font-size:16px}
+section{margin-top:50px}#two,#facts{grid-template-columns:1fr}#top li{grid-template-columns:22px 44px minmax(0,1fr) 92px;column-gap:9px}#top .pic{width:44px;height:44px}.nick,.num b{font-size:16px}.sub{font-size:13px}#alive{grid-template-columns:1fr;gap:10px}#alive div{display:grid;grid-template-columns:60px 1fr;gap:0 14px}#alive img{grid-row:1/3;margin:0}}
+</style>
+</head>
+<body>
+<header><img src="win.jpg" width="1600" height="760" alt="Поверженный босс 2027 лежит в праздничном колпаке среди осколков павших городов"><div><h1>Мы победили 2027</h1><p id="lead"></p></div></header>
+<main>
+<section><h2>Кто снёс 10 триллионов HP</h2><div class="paper"><div id="split" role="img"></div><div id="legend"></div></div></section>
+<section><h2>Топ героев</h2><p>Полоска показывает урон относительно первого места, процент считается от урона всех героев.</p><div class="paper" id="top"><ol></ol></div></section>
+<section><h2 id="ah"></h2><p id="ap"></p><div id="alive"></div><p class="cap" id="fcap"></p><div id="fell"></div></section>
+<section><h2>За кого и кем били</h2><p>Считаются последняя выбранная страна и последний выбранный персонаж.</p><div class="paper" id="two"><div><h3>Страны</h3><ol id="byc"></ol></div><div><h3>Персонажи</h3><ol id="byh"></ol></div></div></section>
+<section><h2>Ещё несколько чисел</h2><ul id="facts"></ul></section>
+<footer><p>Урон каждого героя взят из общего топа сразу после победы, урон городов посчитан по той же формуле, что и в игре. Число ударов оценено по среднему урону: отдельные удары, криты и время игры не записывались. Урон присылали браузеры игроков, так что проверить его независимо нельзя.</p><p><a href="data.json" download="fight2027.json">Скачать все данные (JSON)</a></p></footer>
+</main>
+<script>
+fetch('data.json?v=1').then(r => r.json()).then(D => {
+  const $ = s => document.querySelector(s), el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s !== undefined) e.textContent = s; return e; };
+  const HERO = { tree: 'Ёлка', snowman: 'Снеговик', flake: 'Снежинка', grump: 'Зелёный ворчун', santa: 'Санта', deer: 'Олень', ginger: 'Пряня', nut: 'Щелкунчик', penguin: 'Пингвин', champ: 'Шампанское', mandarin: 'Мандарин', olivier: 'Оливье' };
+  const names = new Intl.DisplayNames('ru', { type: 'region' }), land = c => names.of(c.toUpperCase()), num = n => Math.round(n).toLocaleString('ru'), f = (n, k) => n.toLocaleString('ru', { minimumFractionDigits: k, maximumFractionDigits: k });
+  const short = d => d >= 1e12 ? f(d / 1e12, 2) + ' трлн' : d >= 1e9 ? f(d / 1e9, 1) + ' млрд' : num(d), pct = (a, b) => f(a / b * 100, a / b < .01 ? 2 : 1) + '%';
+  const dt = (t, o) => new Date(t).toLocaleString('ru', o), hm = t => dt(t, { hour: '2-digit', minute: '2-digit' }), dur = ms => { const m = Math.round(ms / 6e4); return (m >= 60 ? Math.floor(m / 60) + ' ч ' : '') + m % 60 + ' мин'; };
+  const img = (src, alt, c) => { const i = el('img', c); i.src = src; i.alt = alt; i.loading = 'lazy'; return i; }, flag = (c, k) => img(`../flags/${c}.png`, '', k), bar = k => { const b = el('div', 'bar'), i = el('i'); i.style.width = k * 100 + '%'; b.append(i); return b; };
+  const P = D.players, H = D.heroesDamage, all = H + D.citiesDamage, saved = D.cities.filter(c => c.saved), fell = D.cities.filter(c => !c.saved);
+  $('#lead').textContent = `${dt(D.won, { day: 'numeric', month: 'long' })} в ${hm(D.won)} по твоему времени у босса кончились все 10 триллионов HP. Ещё ${dur(D.end - D.won)}, и он поглотил бы последний город на планете.`;
+  for (const [n, v, c] of [['Герои', H, 'var(--red)'], ['Города', D.citiesDamage, 'var(--blue)']]) { const i = el('i'); i.style.cssText = `flex:${v / all};background:${c}`; i.title = `${n}: ${num(v)}`; $('#split').append(i); const d = el('div'), s = el('span', '', n); s.style.setProperty('--c', c); d.append(s, el('b', '', pct(v, all)), el('div', 'sub', num(v))); $('#legend').append(d); }
+  $('#split').setAttribute('aria-label', `Герои ${pct(H, all)}, города ${pct(D.citiesDamage, all)}`);
+  P.forEach((p, i) => { const li = el('li'), m = el('div'), s = el('div', 'sub'), r = el('div', 'num'); s.append(flag(p.country, 'flag'), `${land(p.country)}, ${HERO[p.hero].toLowerCase()}`); m.append(el('div', 'nick', p.nick), s, bar(p.damage / P[0].damage)); r.append(el('b', '', short(p.damage)), el('div', 'sub', pct(p.damage, H))); r.title = num(p.damage); li.append(el('span', 'pos', i + 1), img(`heroes/${p.hero}.webp`, '', 'pic'), m, r); $('#top ol').append(li); });
+  $('#ah').textContent = `Уцелело ${saved.length} города из ${D.citiesTotal}`; $('#ap').textContent = `Последним пал ${D.lastFallen.city}, за ${dur(D.won - D.lastFallen.at)} до победы. До остальных босс дойти не успел.`;
+  for (const c of saved) { const d = el('div'); d.append(flag(c.country), el('b', '', c.city), el('span', '', `${land(c.country)}. Босс пришёл бы через ${dur(c.midnight - D.won)}.`)); $('#alive').append(d); }
+  $('#fcap').textContent = `${fell.length} павших городов, по порядку`; $('#fell').append(...fell.map(c => { const i = flag(c.country); i.alt = c.city; i.title = `${c.city}, ${land(c.country)}: ${dt(c.midnight, { day: 'numeric', month: 'short' })}, ${hm(c.midnight)}`; return i; }));
+  const group = k => { const m = {}; for (const p of P) m[p[k]] = (m[p[k]] || 0) + p.damage; return Object.entries(m).sort((a, b) => b[1] - a[1]); }, C = group('country'), G = group('hero');
+  const rows = (to, L, pic, name) => to.append(...L.map(([k, v]) => { const li = el('li'); li.title = num(v); li.append(pic(k), el('span', '', name(k)), el('b', '', short(v)), bar(v / L[0][1])); return li; }));
+  rows($('#byc'), C, k => flag(k, 'f'), land); rows($('#byh'), G, k => img(`heroes/${k}.webp`, ''), k => HERO[k]);
+  const top3 = P.slice(0, 3).reduce((s, p) => s + p.damage, 0), avg = 12e6 * (.865 + .12 * 4 + .015 * 20) * 10, santas = P.filter(p => p.hero === 'santa').length;
+  for (const [b, t] of [
+    [pct(top3, H), `урона героев нанесла первая тройка: ${P.slice(0, 3).map(p => p.nick).join(', ')}.`],
+    [`от ${num(Math.floor(H / avg / 1000))} тысяч`, 'ударов понадобилось героям. Это оценка снизу, будто множитель всегда был ×10.'],
+    [short(D.maxhp - 2.027e12), 'HP осталось бы у босса в самом конце, если бы бились только города.'],
+    [`${D.countriesTotal - D.countriesAlive} из ${D.countriesTotal}`, 'стран босс успел поглотить целиком.'],
+    [`${santas} из ${P.length}`, 'героев в топе выбрали Санту. Это самый популярный персонаж.'],
+    ['×10', 'таким был множитель урона в момент победы: живых городов осталось меньше десятой части.'],
+  ]) { const li = el('li'); li.append(el('b', '', b), t); $('#facts').append(li); }
+}).catch(() => { document.querySelector('#lead').textContent = 'Данные не загрузились. Обнови страницу.'; });
+</script>
+</body>
+</html>

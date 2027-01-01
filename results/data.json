@@ -1,0 +1,1671 @@
+{
+ "maxhp": 10000000000000,
+ "start": 1798711200000,
+ "end": 1798801200450,
+ "won": 1798794101000,
+ "heroesDamage": 8137722775261,
+ "citiesDamage": 1867105408917,
+ "multiplier": 10,
+ "citiesTotal": 261,
+ "countriesTotal": 199,
+ "countriesAlive": 3,
+ "players": [
+  {
+   "nick": "Almof",
+   "country": "nu",
+   "hero": "snowman",
+   "damage": 3756201843831,
+   "countryFell": null
+  },
+  {
+   "nick": "Gorg",
+   "country": "us",
+   "hero": "flake",
+   "damage": 1669278374045,
+   "countryFell": null
+  },
+  {
+   "nick": "Luneliss",
+   "country": "us",
+   "hero": "tree",
+   "damage": 1039621933832,
+   "countryFell": null
+  },
+  {
+   "nick": "Rokatar",
+   "country": "ru",
+   "hero": "champ",
+   "damage": 752516025819,
+   "countryFell": 1798754412150
+  },
+  {
+   "nick": "m1_q",
+   "country": "bf",
+   "hero": "santa",
+   "damage": 364868817800,
+   "countryFell": 1798761601800
+  },
+  {
+   "nick": "Tersordo",
+   "country": "us",
+   "hero": "tree",
+   "damage": 187566003204,
+   "countryFell": null
+  },
+  {
+   "nick": "Магик с CMF",
+   "country": "ru",
+   "hero": "santa",
+   "damage": 133823930169,
+   "countryFell": 1798754412150
+  },
+  {
+   "nick": "Магик с CMF",
+   "country": "ru",
+   "hero": "santa",
+   "damage": 87050864082,
+   "countryFell": 1798754412150
+  },
+  {
+   "nick": "Магик с Xperia",
+   "country": "ru",
+   "hero": "santa",
+   "damage": 86855595515,
+   "countryFell": 1798754412150
+  },
+  {
+   "nick": "Некий Нирис",
+   "country": "by",
+   "hero": "santa",
+   "damage": 45525884582,
+   "countryFell": 1798750809900
+  },
+  {
+   "nick": "Матвейка",
+   "country": "de",
+   "hero": "olivier",
+   "damage": 7694274560,
+   "countryFell": 1798758008333
+  },
+  {
+   "nick": "orox",
+   "country": "ua",
+   "hero": "ginger",
+   "damage": 6719227822,
+   "countryFell": 1798754404950
+  }
+ ],
+ "cities": [
+  {
+   "city": "Киритимати",
+   "country": "ki",
+   "midnight": 1798711200000,
+   "saved": false
+  },
+  {
+   "city": "Апиа",
+   "country": "ws",
+   "midnight": 1798714800000,
+   "saved": false
+  },
+  {
+   "city": "Нукуалофа",
+   "country": "to",
+   "midnight": 1798714800000,
+   "saved": false
+  },
+  {
+   "city": "Окленд",
+   "country": "nz",
+   "midnight": 1798714800000,
+   "saved": false
+  },
+  {
+   "city": "Веллингтон",
+   "country": "nz",
+   "midnight": 1798714800000,
+   "saved": false
+  },
+  {
+   "city": "Фунафути",
+   "country": "tv",
+   "midnight": 1798718400000,
+   "saved": false
+  },
+  {
+   "city": "Сува",
+   "country": "fj",
+   "midnight": 1798718400000,
+   "saved": false
+  },
+  {
+   "city": "Маджуро",
+   "country": "mh",
+   "midnight": 1798718400000,
+   "saved": false
+  },
+  {
+   "city": "Ярен",
+   "country": "nr",
+   "midnight": 1798718400000,
+   "saved": false
+  },
+  {
+   "city": "Петропавловск-К.",
+   "country": "ru",
+   "midnight": 1798718400000,
+   "saved": false
+  },
+  {
+   "city": "Порт-Вила",
+   "country": "vu",
+   "midnight": 1798722000000,
+   "saved": false
+  },
+  {
+   "city": "Хониара",
+   "country": "sb",
+   "midnight": 1798722000000,
+   "saved": false
+  },
+  {
+   "city": "Паликир",
+   "country": "fm",
+   "midnight": 1798722000000,
+   "saved": false
+  },
+  {
+   "city": "Сидней",
+   "country": "au",
+   "midnight": 1798722000000,
+   "saved": false
+  },
+  {
+   "city": "Магадан",
+   "country": "ru",
+   "midnight": 1798722000000,
+   "saved": false
+  },
+  {
+   "city": "Мельбурн",
+   "country": "au",
+   "midnight": 1798722000000,
+   "saved": false
+  },
+  {
+   "city": "Аделаида",
+   "country": "au",
+   "midnight": 1798723800000,
+   "saved": false
+  },
+  {
+   "city": "Брисбен",
+   "country": "au",
+   "midnight": 1798725600000,
+   "saved": false
+  },
+  {
+   "city": "Порт-Морсби",
+   "country": "pg",
+   "midnight": 1798725600000,
+   "saved": false
+  },
+  {
+   "city": "Владивосток",
+   "country": "ru",
+   "midnight": 1798725600000,
+   "saved": false
+  },
+  {
+   "city": "Дарвин",
+   "country": "au",
+   "midnight": 1798727400000,
+   "saved": false
+  },
+  {
+   "city": "Токио",
+   "country": "jp",
+   "midnight": 1798729200000,
+   "saved": false
+  },
+  {
+   "city": "Осака",
+   "country": "jp",
+   "midnight": 1798729200000,
+   "saved": false
+  },
+  {
+   "city": "Нгерулмуд",
+   "country": "pw",
+   "midnight": 1798729200000,
+   "saved": false
+  },
+  {
+   "city": "Якутск",
+   "country": "ru",
+   "midnight": 1798729200000,
+   "saved": false
+  },
+  {
+   "city": "Сеул",
+   "country": "kr",
+   "midnight": 1798729200000,
+   "saved": false
+  },
+  {
+   "city": "Пхеньян",
+   "country": "kp",
+   "midnight": 1798729200000,
+   "saved": false
+  },
+  {
+   "city": "Дили",
+   "country": "tl",
+   "midnight": 1798729200000,
+   "saved": false
+  },
+  {
+   "city": "Шанхай",
+   "country": "cn",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Тайбэй",
+   "country": "tw",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Манила",
+   "country": "ph",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Пекин",
+   "country": "cn",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Перт",
+   "country": "au",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Бандар-Сери-Б.",
+   "country": "bn",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Гуанчжоу",
+   "country": "cn",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Улан-Батор",
+   "country": "mn",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Чунцин",
+   "country": "cn",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Сингапур",
+   "country": "sg",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Иркутск",
+   "country": "ru",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Куала-Лумпур",
+   "country": "my",
+   "midnight": 1798732800000,
+   "saved": false
+  },
+  {
+   "city": "Хошимин",
+   "country": "vn",
+   "midnight": 1798736400000,
+   "saved": false
+  },
+  {
+   "city": "Джакарта",
+   "country": "id",
+   "midnight": 1798736400000,
+   "saved": false
+  },
+  {
+   "city": "Ханой",
+   "country": "vn",
+   "midnight": 1798736400000,
+   "saved": false
+  },
+  {
+   "city": "Пномпень",
+   "country": "kh",
+   "midnight": 1798736400000,
+   "saved": false
+  },
+  {
+   "city": "Вьентьян",
+   "country": "la",
+   "midnight": 1798736400000,
+   "saved": false
+  },
+  {
+   "city": "Бангкок",
+   "country": "th",
+   "midnight": 1798736400000,
+   "saved": false
+  },
+  {
+   "city": "Красноярск",
+   "country": "ru",
+   "midnight": 1798736400000,
+   "saved": false
+  },
+  {
+   "city": "Новосибирск",
+   "country": "ru",
+   "midnight": 1798736400000,
+   "saved": false
+  },
+  {
+   "city": "Нейпьидо",
+   "country": "mm",
+   "midnight": 1798738200000,
+   "saved": false
+  },
+  {
+   "city": "Дакка",
+   "country": "bd",
+   "midnight": 1798740000000,
+   "saved": false
+  },
+  {
+   "city": "Тхимпху",
+   "country": "bt",
+   "midnight": 1798740000000,
+   "saved": false
+  },
+  {
+   "city": "Урумчи",
+   "country": "cn",
+   "midnight": 1798740000000,
+   "saved": false
+  },
+  {
+   "city": "Бишкек",
+   "country": "kg",
+   "midnight": 1798740000000,
+   "saved": false
+  },
+  {
+   "city": "Омск",
+   "country": "ru",
+   "midnight": 1798740000000,
+   "saved": false
+  },
+  {
+   "city": "Катманду",
+   "country": "np",
+   "midnight": 1798740900000,
+   "saved": false
+  },
+  {
+   "city": "Калькутта",
+   "country": "in",
+   "midnight": 1798741800000,
+   "saved": false
+  },
+  {
+   "city": "Коломбо",
+   "country": "lk",
+   "midnight": 1798741800000,
+   "saved": false
+  },
+  {
+   "city": "Бангалор",
+   "country": "in",
+   "midnight": 1798741800000,
+   "saved": false
+  },
+  {
+   "city": "Дели",
+   "country": "in",
+   "midnight": 1798741800000,
+   "saved": false
+  },
+  {
+   "city": "Мумбаи",
+   "country": "in",
+   "midnight": 1798741800000,
+   "saved": false
+  },
+  {
+   "city": "Алматы",
+   "country": "kz",
+   "midnight": 1798743600000,
+   "saved": false
+  },
+  {
+   "city": "Мале",
+   "country": "mv",
+   "midnight": 1798743600000,
+   "saved": false
+  },
+  {
+   "city": "Исламабад",
+   "country": "pk",
+   "midnight": 1798743600000,
+   "saved": false
+  },
+  {
+   "city": "Астана",
+   "country": "kz",
+   "midnight": 1798743600000,
+   "saved": false
+  },
+  {
+   "city": "Ташкент",
+   "country": "uz",
+   "midnight": 1798743600000,
+   "saved": false
+  },
+  {
+   "city": "Душанбе",
+   "country": "tj",
+   "midnight": 1798743600000,
+   "saved": false
+  },
+  {
+   "city": "Карачи",
+   "country": "pk",
+   "midnight": 1798743600000,
+   "saved": false
+  },
+  {
+   "city": "Самарканд",
+   "country": "uz",
+   "midnight": 1798743600000,
+   "saved": false
+  },
+  {
+   "city": "Челябинск",
+   "country": "ru",
+   "midnight": 1798743600000,
+   "saved": false
+  },
+  {
+   "city": "Екатеринбург",
+   "country": "ru",
+   "midnight": 1798743600000,
+   "saved": false
+  },
+  {
+   "city": "Ашхабад",
+   "country": "tm",
+   "midnight": 1798743600000,
+   "saved": false
+  },
+  {
+   "city": "Кабул",
+   "country": "af",
+   "midnight": 1798745400000,
+   "saved": false
+  },
+  {
+   "city": "Маскат",
+   "country": "om",
+   "midnight": 1798747200000,
+   "saved": false
+  },
+  {
+   "city": "Порт-Луи",
+   "country": "mu",
+   "midnight": 1798747200000,
+   "saved": false
+  },
+  {
+   "city": "Виктория",
+   "country": "sc",
+   "midnight": 1798747200000,
+   "saved": false
+  },
+  {
+   "city": "Дубай",
+   "country": "ae",
+   "midnight": 1798747200000,
+   "saved": false
+  },
+  {
+   "city": "Абу-Даби",
+   "country": "ae",
+   "midnight": 1798747200000,
+   "saved": false
+  },
+  {
+   "city": "Баку",
+   "country": "az",
+   "midnight": 1798747200000,
+   "saved": false
+  },
+  {
+   "city": "Самара",
+   "country": "ru",
+   "midnight": 1798747200000,
+   "saved": false
+  },
+  {
+   "city": "Тбилиси",
+   "country": "ge",
+   "midnight": 1798747200000,
+   "saved": false
+  },
+  {
+   "city": "Ереван",
+   "country": "am",
+   "midnight": 1798747200000,
+   "saved": false
+  },
+  {
+   "city": "Тегеран",
+   "country": "ir",
+   "midnight": 1798749000000,
+   "saved": false
+  },
+  {
+   "city": "Доха",
+   "country": "qa",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Манама",
+   "country": "bh",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Казань",
+   "country": "ru",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Эль-Кувейт",
+   "country": "kw",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Антананариву",
+   "country": "mg",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Эр-Рияд",
+   "country": "sa",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Могадишо",
+   "country": "so",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Багдад",
+   "country": "iq",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Сана",
+   "country": "ye",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Морони",
+   "country": "km",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Джибути",
+   "country": "dj",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Асмэра",
+   "country": "er",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Аддис-Абеба",
+   "country": "et",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Москва",
+   "country": "ru",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Найроби",
+   "country": "ke",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Дамаск",
+   "country": "sy",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Амман",
+   "country": "jo",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Додома",
+   "country": "tz",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Анкара",
+   "country": "tr",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Кампала",
+   "country": "ug",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Санкт-Петербург",
+   "country": "ru",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Стамбул",
+   "country": "tr",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Минск",
+   "country": "by",
+   "midnight": 1798750800000,
+   "saved": false
+  },
+  {
+   "city": "Бейрут",
+   "country": "lb",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Иерусалим",
+   "country": "il",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Рамалла",
+   "country": "ps",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Лилонгве",
+   "country": "mw",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Никосия",
+   "country": "cy",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Мапуту",
+   "country": "mz",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Хартум",
+   "country": "sd",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Джуба",
+   "country": "ss",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Каир",
+   "country": "eg",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Хараре",
+   "country": "zw",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Мбабане",
+   "country": "sz",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Киев",
+   "country": "ua",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Кигали",
+   "country": "rw",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Гитега",
+   "country": "bi",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Кишинёв",
+   "country": "md",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Лусака",
+   "country": "zm",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Претория",
+   "country": "za",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Лубумбаши",
+   "country": "cd",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Масеру",
+   "country": "ls",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Бухарест",
+   "country": "ro",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Габороне",
+   "country": "bw",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Вильнюс",
+   "country": "lt",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Хельсинки",
+   "country": "fi",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Таллин",
+   "country": "ee",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Афины",
+   "country": "gr",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Рига",
+   "country": "lv",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "София",
+   "country": "bg",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Калининград",
+   "country": "ru",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Кейптаун",
+   "country": "za",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Виндхук",
+   "country": "na",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Триполи",
+   "country": "ly",
+   "midnight": 1798754400000,
+   "saved": false
+  },
+  {
+   "city": "Скопье",
+   "country": "mk",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Приштина",
+   "country": "xk",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Варшава",
+   "country": "pl",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Белград",
+   "country": "rs",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Тирана",
+   "country": "al",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Подгорица",
+   "country": "me",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Будапешт",
+   "country": "hu",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Банги",
+   "country": "cf",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Сараево",
+   "country": "ba",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Стокгольм",
+   "country": "se",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Братислава",
+   "country": "sk",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Вена",
+   "country": "at",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Загреб",
+   "country": "hr",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Киншаса",
+   "country": "cd",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Браззавиль",
+   "country": "cg",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Нджамена",
+   "country": "td",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Любляна",
+   "country": "si",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Валлетта",
+   "country": "mt",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Прага",
+   "country": "cz",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Берлин",
+   "country": "de",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Луанда",
+   "country": "ao",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Копенгаген",
+   "country": "dk",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Рим",
+   "country": "it",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Ватикан",
+   "country": "va",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Сан-Марино",
+   "country": "sm",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Мюнхен",
+   "country": "de",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Яунде",
+   "country": "cm",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Осло",
+   "country": "no",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Тунис",
+   "country": "tn",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Вадуц",
+   "country": "li",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Либревиль",
+   "country": "ga",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Милан",
+   "country": "it",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Малабо",
+   "country": "gq",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Абуджа",
+   "country": "ng",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Берн",
+   "country": "ch",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Монако",
+   "country": "mc",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Люксембург",
+   "country": "lu",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Марсель",
+   "country": "fr",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Амстердам",
+   "country": "nl",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Брюссель",
+   "country": "be",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Лагос",
+   "country": "ng",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Алжир",
+   "country": "dz",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Порто-Ново",
+   "country": "bj",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Париж",
+   "country": "fr",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Барселона",
+   "country": "es",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Ниамей",
+   "country": "ne",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Андорра",
+   "country": "ad",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Мадрид",
+   "country": "es",
+   "midnight": 1798758000000,
+   "saved": false
+  },
+  {
+   "city": "Сан-Томе",
+   "country": "st",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Ломе",
+   "country": "tg",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Лондон",
+   "country": "gb",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Аккра",
+   "country": "gh",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Уагадугу",
+   "country": "bf",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Эдинбург",
+   "country": "gb",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Абиджан",
+   "country": "ci",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Дублин",
+   "country": "ie",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Рабат",
+   "country": "ma",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Бамако",
+   "country": "ml",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Лиссабон",
+   "country": "pt",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Монровия",
+   "country": "lr",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Фритаун",
+   "country": "sl",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Конакри",
+   "country": "gn",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Бисау",
+   "country": "gw",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Нуакшот",
+   "country": "mr",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Банжул",
+   "country": "gm",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Дакар",
+   "country": "sn",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Рейкьявик",
+   "country": "is",
+   "midnight": 1798761600000,
+   "saved": false
+  },
+  {
+   "city": "Прая",
+   "country": "cv",
+   "midnight": 1798765200000,
+   "saved": false
+  },
+  {
+   "city": "Рио-де-Жанейро",
+   "country": "br",
+   "midnight": 1798772400000,
+   "saved": false
+  },
+  {
+   "city": "Сан-Паулу",
+   "country": "br",
+   "midnight": 1798772400000,
+   "saved": false
+  },
+  {
+   "city": "Бразилиа",
+   "country": "br",
+   "midnight": 1798772400000,
+   "saved": false
+  },
+  {
+   "city": "Парамарибо",
+   "country": "sr",
+   "midnight": 1798772400000,
+   "saved": false
+  },
+  {
+   "city": "Монтевидео",
+   "country": "uy",
+   "midnight": 1798772400000,
+   "saved": false
+  },
+  {
+   "city": "Асунсьон",
+   "country": "py",
+   "midnight": 1798772400000,
+   "saved": false
+  },
+  {
+   "city": "Буэнос-Айрес",
+   "country": "ar",
+   "midnight": 1798772400000,
+   "saved": false
+  },
+  {
+   "city": "Сантьяго",
+   "country": "cl",
+   "midnight": 1798772400000,
+   "saved": false
+  },
+  {
+   "city": "Сент-Джонс",
+   "country": "ca",
+   "midnight": 1798774200000,
+   "saved": false
+  },
+  {
+   "city": "Джорджтаун",
+   "country": "gy",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Бриджтаун",
+   "country": "bb",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Манаус",
+   "country": "br",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Кастри",
+   "country": "lc",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Кингстаун",
+   "country": "vc",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Розо",
+   "country": "dm",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Порт-оф-Спейн",
+   "country": "tt",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Сент-Джорджес",
+   "country": "gd",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Сент-Джонс (АБ)",
+   "country": "ag",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Бастер",
+   "country": "kn",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Галифакс",
+   "country": "ca",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Каракас",
+   "country": "ve",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Ла-Пас",
+   "country": "bo",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Санто-Доминго",
+   "country": "do",
+   "midnight": 1798776000000,
+   "saved": false
+  },
+  {
+   "city": "Порт-о-Пренс",
+   "country": "ht",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Нью-Йорк",
+   "country": "us",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Богота",
+   "country": "co",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Оттава",
+   "country": "ca",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Кингстон",
+   "country": "jm",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Вашингтон",
+   "country": "us",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Лима",
+   "country": "pe",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Нассау",
+   "country": "bs",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Кито",
+   "country": "ec",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Торонто",
+   "country": "ca",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Панама",
+   "country": "pa",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Майами",
+   "country": "us",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Гавана",
+   "country": "cu",
+   "midnight": 1798779600000,
+   "saved": false
+  },
+  {
+   "city": "Сан-Хосе",
+   "country": "cr",
+   "midnight": 1798783200000,
+   "saved": false
+  },
+  {
+   "city": "Манагуа",
+   "country": "ni",
+   "midnight": 1798783200000,
+   "saved": false
+  },
+  {
+   "city": "Тегусигальпа",
+   "country": "hn",
+   "midnight": 1798783200000,
+   "saved": false
+  },
+  {
+   "city": "Чикаго",
+   "country": "us",
+   "midnight": 1798783200000,
+   "saved": false
+  },
+  {
+   "city": "Бельмопан",
+   "country": "bz",
+   "midnight": 1798783200000,
+   "saved": false
+  },
+  {
+   "city": "Сан-Сальвадор",
+   "country": "sv",
+   "midnight": 1798783200000,
+   "saved": false
+  },
+  {
+   "city": "Гватемала",
+   "country": "gt",
+   "midnight": 1798783200000,
+   "saved": false
+  },
+  {
+   "city": "Хьюстон",
+   "country": "us",
+   "midnight": 1798783200000,
+   "saved": false
+  },
+  {
+   "city": "Виннипег",
+   "country": "ca",
+   "midnight": 1798783200000,
+   "saved": false
+  },
+  {
+   "city": "Мехико",
+   "country": "mx",
+   "midnight": 1798783200000,
+   "saved": false
+  },
+  {
+   "city": "Денвер",
+   "country": "us",
+   "midnight": 1798786800000,
+   "saved": false
+  },
+  {
+   "city": "Эрмосильо",
+   "country": "mx",
+   "midnight": 1798786800000,
+   "saved": false
+  },
+  {
+   "city": "Финикс",
+   "country": "us",
+   "midnight": 1798786800000,
+   "saved": false
+  },
+  {
+   "city": "Тихуана",
+   "country": "mx",
+   "midnight": 1798790400000,
+   "saved": false
+  },
+  {
+   "city": "Лос-Анджелес",
+   "country": "us",
+   "midnight": 1798790400000,
+   "saved": false
+  },
+  {
+   "city": "Сан-Франциско",
+   "country": "us",
+   "midnight": 1798790400000,
+   "saved": false
+  },
+  {
+   "city": "Сиэтл",
+   "country": "us",
+   "midnight": 1798790400000,
+   "saved": false
+  },
+  {
+   "city": "Анкоридж",
+   "country": "us",
+   "midnight": 1798794000000,
+   "saved": false
+  },
+  {
+   "city": "Гонолулу",
+   "country": "us",
+   "midnight": 1798797600000,
+   "saved": true
+  },
+  {
+   "city": "Алофи",
+   "country": "nu",
+   "midnight": 1798801200000,
+   "saved": true
+  },
+  {
+   "city": "Паго-Паго",
+   "country": "as",
+   "midnight": 1798801200000,
+   "saved": true
+  }
+ ],
+ "lastFallen": {
+  "city": "Анкоридж",
+  "country": "us",
+  "at": 1798794000000
+ }
+}

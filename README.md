@@ -4,6 +4,7 @@
 
 Сайт: https://almoof.github.io/fight2027/
 С героями игроков и общим топом: https://almoof.github.io/fight2027/heroes/
+Итоги битвы: https://almoof.github.io/fight2027/results/ (`tools/snapshot.mjs` снимает топ, `tools/results.mjs` считает сводку)
 
 - `?t=2026-12-31T20:59:50Z`: начать с указанного момента
 - `?speed=1500`: ускорить время
