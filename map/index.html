@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Карта битвы с 2027</title>
+<meta name="description" content="Карта мира: какие города поглотил 2027 и кого успели спасти.">
+<meta property="og:title" content="Карта битвы с 2027">
+<meta property="og:description" content="258 городов поглощены, 3 уцелели. Вся планета на одной карте.">
+<meta property="og:image" content="https://almoof.github.io/fight2027/map/map.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 6 28 3l1 25-25 1z' fill='%236d2438'/><path d='m16 7 8 5 1 8-8 6-9-4-1-9z' fill='%23f4e7c8'/><path d='m12 12 9 9m0-9-9 9' stroke='%23c8442f' stroke-width='3' fill='none'/></svg>">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--navy:#1b2447;--ink:#141a35;--cream:#f4e7c8;--paper:#fff6df;--red:#c8442f;--mustard:#e8ac35;--show:"Dela Gothic One","Arial Black",sans-serif}
+*{box-sizing:border-box;margin:0}
+body{min-height:100dvh;display:flex;flex-direction:column;background:var(--navy);color:var(--cream);font:17px/1.5 "Golos Text",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{padding:26px clamp(16px,3vw,40px) 18px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 40px}
+h1{font:clamp(28px,3.6vw,50px)/1.06 var(--show);text-wrap:balance;text-shadow:0 .05em 0 var(--red)}
+header p{margin-top:8px;max-width:42em}
+#key{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;padding:0;font-size:15px;font-weight:600}#key li{display:flex;align-items:center;gap:8px}#key i{width:24px;height:16px}#key svg{width:16px;height:16px}
+#map{position:relative;margin:0 clamp(0px,2vw,28px);aspect-ratio:2000/927;max-height:calc(100dvh - 60px);overflow:hidden;background:#3b1430;clip-path:polygon(0 4px,23% 0,51% 5px,78% 0,100% 4px,calc(100% - 4px) 34%,100% 68%,calc(100% - 3px) 100%,66% calc(100% - 5px),31% 100%,3px calc(100% - 4px),5px 61%,0 32%)}
+#map>svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#map>svg:active{cursor:grabbing}
+.land path{stroke-width:.7;vector-effect:non-scaling-stroke}
+.dead path{fill:#8a3148;stroke:#561a30}.live path{fill:#f4e7c8;stroke:#a86c45;stroke-width:1}
+.pt{fill:#e3b9a6;stroke:#3a1020;vector-effect:non-scaling-stroke;stroke-width:1}.ok{fill:var(--mustard);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+text{font:700 13px "Golos Text",sans-serif;pointer-events:none}.nm{font-weight:600;font-size:12px;fill:#f4e7c8;paint-order:stroke;stroke:#3a1020;stroke-width:3px;stroke-linejoin:round}
+.tag rect{fill:var(--paper)}.tag text{fill:var(--ink)}
+#front{fill:none;stroke:var(--cream);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#zoom{position:absolute;right:16px;bottom:18px;display:flex;gap:6px}
+button{font:700 17px/1 "Golos Text",sans-serif;min-width:44px;height:44px;padding:0 14px;border:0;cursor:pointer;background:var(--cream);color:var(--ink);clip-path:polygon(2% 4%,98% 0,100% 95%,1% 100%)}button:hover{background:var(--mustard)}button:focus-visible{background:var(--mustard);outline:3px solid var(--red);outline-offset:-4px}
+#tip{position:absolute;display:none;pointer-events:none;background:var(--paper);color:var(--ink);padding:9px 13px;font-size:14px;line-height:1.35;max-width:230px;clip-path:polygon(1% 0,100% 4%,99% 100%,0 96%)}#tip b{display:block;font-size:16px}#tip img{width:21px;height:14px;object-fit:cover;vertical-align:-1px;margin-right:6px}
+footer{padding:16px clamp(16px,3vw,40px) 30px;font-size:14px;color:#d8cdb8}footer p{max-width:62em}a{color:var(--mustard);text-underline-offset:3px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mustard);padding:6px 0}#list{columns:220px;column-gap:28px;list-style:none;padding:8px 0 0}#list li{break-inside:avoid;padding:2px 0}#list time{color:#b9ae9f;margin-right:8px}#list .s{color:var(--mustard);font-weight:700}
+@media(max-width:760px){#map{aspect-ratio:auto;height:62dvh;max-height:none}header{padding-top:20px;padding-bottom:14px}header p{font-size:16px}#key{font-size:14px;gap:4px 16px}}
+</style>
+</head>
+<body>
+<header><div><h1>Карта битвы с 2027</h1><p id="lead">Загружаю карту…</p></div>
+<ul id="key"><li><i style="background:#8a3148"></i>Поглощено</li><li><i style="background:#e2743b"></i>Не успел</li><li><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="#e3b9a6" stroke="#3a1020"/></svg>Павший город</li><li><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#e8ac35" stroke="#f4e7c8" stroke-width="2"/></svg>Выживший</li></ul></header>
+<div id="map"><svg role="img" aria-label="Карта мира: поглощено всё, кроме полосы в Тихом океане с Гонолулу, Алофи и Паго-Паго"></svg><div id="tip"></div><div id="zoom"><button id="out" aria-label="Отдалить">−</button><button id="in" aria-label="Приблизить">+</button><button id="surv">Выжившие</button><button id="all">Весь мир</button></div></div>
+<footer><p>Граница зоны проведена по часовым поясам на момент победы, в океане она условная. Контуры стран: Natural Earth. <a href="../results/">Вся статистика битвы</a></p><details><summary>Все города списком</summary><ol id="list"></ol></details></footer>
+<script>
+fetch('map.json?v=1').then(r => r.json()).then(M => {
+  const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg', box = $('#map'), svg = $('#map>svg'), tip = $('#tip'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const s = (t, a = {}, ...k) => { const e = document.createElementNS(NS, t); for (const n in a) e.setAttribute(n, a[n]); e.append(...k); return e; };
+  const names = new Intl.DisplayNames('ru', { type: 'region' }), land = c => names.of(c.toUpperCase()), when = t => new Date(t).toLocaleString('ru', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const C = M.cities.map(([name, cc, t, ok, x, y]) => ({ name, cc, t, ok, x, y })), live = C.filter(c => c.ok), shapes = () => M.land.map(d => s('path', { d }));
+  $('#lead').textContent = `2027 поглотил ${C.length - live.length} городов из ${C.length} и почти всю планету. Остановили его посреди Тихого океана: ${live.map(c => c.name).join(', ')} уцелели.`;
+  const world = s('g', {}, s('defs', {}, s('clipPath', { id: 'z' }, s('path', { d: M.zone }))), s('rect', { x: -4000, y: -4000, width: 10000, height: 9000, fill: '#3b1430' }), s('g', { class: 'land dead' }, ...shapes()), s('g', { 'clip-path': 'url(#z)' }, s('rect', { width: M.w, height: M.h, fill: '#e2743b' }), s('g', { class: 'land live' }, ...shapes())), s('path', { id: 'front', d: M.zone })), marks = s('g');
+  svg.append(world, marks);
+  for (const c of C) { c.g = s('g', { 'data-i': C.indexOf(c) }, s('circle', { r: c.ok ? 7 : 3.2, class: c.ok ? 'ok' : 'pt' })); marks.append(c.g); }
+  for (const c of live) { const w = c.name.length * 8.4 + 16, dy = { as: -13, nu: 13 }[c.cc] || 0; c.g.append(s('g', { class: 'tag' }, s('rect', { x: 12, y: dy - 12, width: w, height: 24 }), s('text', { x: 20, y: dy + 4.5 }, c.name))); }
+  const labels = s('g'); svg.append(labels);
+  let k = 1, x = 0, y = 0, W = 1, H = 1, min = 1, max = 1, lt;
+  function draw() {
+    k = clamp(k, min, max); x = W >= M.w * k ? (W - M.w * k) / 2 : clamp(x, W - M.w * k, 0); y = H >= M.h * k ? (H - M.h * k) / 2 : clamp(y, H - M.h * k, 0);
+    world.setAttribute('transform', `translate(${x} ${y}) scale(${k})`); const z = clamp(.75 + k / 4, .9, 1.7);
+    for (const c of C) c.g.setAttribute('transform', `translate(${c.x * k + x} ${c.y * k + y}) scale(${c.ok ? 1 : z})`);
+    tip.style.display = 'none'; labels.replaceChildren(); clearTimeout(lt); if (k > 1.9) lt = setTimeout(name, 120);
+  }
+  function name() { // подписи, которые не налезают друг на друга
+    const used = live.map(c => [c.x * k + x - 10, c.y * k + y - 26, c.name.length * 8.4 + 44, 52]).concat(C.map(c => [c.x * k + x - 4, c.y * k + y - 4, 8, 8])), out = [];
+    for (const c of C) { if (c.ok) continue; const a = c.x * k + x, b = c.y * k + y; if (a < 0 || b < 0 || a > W || b > H) continue; const w = c.name.length * 7 + 6; for (const [u, an] of [[a + 9, 'start'], [a - 9 - w, 'end']]) { const r = [u, b - 8, w, 16]; if (used.some(q => r[0] < q[0] + q[2] && q[0] < r[0] + r[2] && r[1] < q[1] + q[3] && q[1] < r[1] + r[3])) continue; used.push(r); out.push(s('text', { class: 'nm', x: an === 'start' ? a + 9 : a - 9, y: b + 4, 'text-anchor': an }, c.name)); break; } }
+    labels.replaceChildren(...out);
+  }
+  const zoom = (f, cx = W / 2, cy = H / 2) => { const n = clamp(k * f, min, max); x = cx - (cx - x) * n / k; y = cy - (cy - y) * n / k; k = n; draw(); };
+  const all = () => { k = min; x = y = 0; draw(); }, surv = () => { const a = Math.min(...live.map(c => c.y)) - 50, b = Math.max(...live.map(c => c.y)) + 40; k = Math.min((H - 70) / (b - a), W / 270); x = 0; y = (H - 60) / 2 - (a + b) / 2 * k; draw(); };
+  function size(first) { const r = svg.getBoundingClientRect(), cx = (W / 2 - x) / k, cy = (H / 2 - y) / k, fit = k === min; W = r.width; H = r.height; min = Math.min(W / M.w, H / M.h); max = Math.max(9, min * 16); if (first) return W < 760 ? (k = H / M.h, x = 0, y = 0, draw()) : all(); if (fit) return all(); x = W / 2 - cx * k; y = H / 2 - cy * k; draw(); }
+  function show(px, py) {
+    let b = null, bd = 18; for (const c of C) { const d = Math.hypot(c.x * k + x - px, c.y * k + y - py) - (c.ok ? 6 : 0); if (d < bd) { bd = d; b = c; } } if (!b) { tip.style.display = 'none'; return; }
+    const i = document.createElement('img'), n = document.createElement('b'); i.src = `../flags/${b.cc}.png`; i.alt = ''; n.textContent = b.name; tip.replaceChildren(n, i, land(b.cc), document.createElement('br'), b.ok ? `Уцелел. Босс пришёл бы ${when(b.t)}` : `Поглощён ${when(b.t)}`); tip.style.display = 'block';
+    const a = b.x * k + x, q = b.y * k + y; tip.style.left = clamp(a + 14, 6, W - tip.offsetWidth - 6) + 'px'; tip.style.top = (q + 16 + tip.offsetHeight > H ? q - tip.offsetHeight - 14 : q + 14) + 'px';
+  }
+  const P = new Map(); let moved = 0; const at = e => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  svg.onpointerdown = e => { if (!P.size) moved = 0; P.set(e.pointerId, at(e)); svg.setPointerCapture(e.pointerId); };
+  svg.onpointermove = e => { const q = at(e), o = P.get(e.pointerId); if (!o) { if (e.pointerType === 'mouse') show(...q); return; } moved += Math.hypot(q[0] - o[0], q[1] - o[1]); if (moved < 5) return;
+    if (P.size === 2) { const [, z] = [...P].find(([id]) => id !== e.pointerId), a = Math.hypot(o[0] - z[0], o[1] - z[1]), b = Math.hypot(q[0] - z[0], q[1] - z[1]); x += (q[0] - o[0]) / 2; y += (q[1] - o[1]) / 2; P.set(e.pointerId, q); zoom(b / Math.max(1, a), (q[0] + z[0]) / 2, (q[1] + z[1]) / 2); } else { x += q[0] - o[0]; y += q[1] - o[1]; P.set(e.pointerId, q); draw(); } };
+  svg.onpointerup = svg.onpointercancel = e => { if (e.type === 'pointerup' && P.size === 1 && moved < 5) show(...at(e)); P.delete(e.pointerId); }; svg.onpointerleave = () => { if (!P.size && matchMedia('(hover:hover)').matches) tip.style.display = 'none'; };
+  svg.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .0015), ...at(e)); }, { passive: false });
+  $('#in').onclick = () => zoom(1.6); $('#out').onclick = () => zoom(1 / 1.6); $('#all').onclick = all; $('#surv').onclick = surv;
+  $('#list').append(...C.map(c => { const l = document.createElement('li'), t = document.createElement('time'); t.textContent = c.ok ? 'уцелел' : when(c.t); if (c.ok) l.className = 's'; l.append(t, c.name); return l; }));
+  size(true); new ResizeObserver(() => size()).observe(box);
+}).catch(() => { document.querySelector('#lead').textContent = 'Карта не загрузилась. Обнови страницу.'; });
+</script>
+</body>
+</html>
