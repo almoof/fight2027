@@ -49,11 +49,11 @@ print('далеко от суши:', far); print({k: sorted(v) for k, v in byc.i
 # Миллер, 2000 единиц в ширину
 K = 2000 / (2 * math.pi); TOP, BOT = 79, -57; my = lambda la: 1.25 * math.log(math.tan(math.pi / 4 + .4 * math.radians(la))) * K
 P = lambda p: (round((p[0] + 180) / 360 * 2000, 2), round(my(TOP) - my(max(-85, min(85, p[1]))), 2))
-def path(rs):
+def path(rs): # целые сдвиги в 1/40 единицы: файл вдвое легче, а соседи всё равно совпадают
     o = []
     for r in rs:
-        pts = []; [pts.append(x) for x in map(P, r) if not pts or x != pts[-1]]
-        if len(pts) > 3: o.append('M' + 'L'.join(f'{x:g} {y:g}' for x, y in pts[:-1]) + 'Z')
+        pts = []; [pts.append(x) for x in ((round(u * 40), round(v * 40)) for u, v in map(P, r)) if not pts or x != pts[-1]]
+        if len(pts) > 3: o.append('M%d %dl' % pts[0] + ' '.join(f'{b[0] - a[0]} {b[1] - a[1]}' for a, b in zip(pts, pts[1:-1])).replace(' -', '-') + 'z')
     return ''.join(o)
 paths, saved = [], []
 for g in topo['objects']['countries']['geometries']:
