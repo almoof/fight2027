@@ -19,9 +19,14 @@ def ring(r, arcs=arcs):
     o = []
     for i in r: a = arcs[i] if i >= 0 else arcs[~i][::-1]; o += a[1:] if o else a
     return o
+def polar(r): # Антарктида: берег от края до края карты, ниже сплошная суша до полюса
+    c = r[:-1]; i = max(range(len(c)), key=lambda i: abs(c[i][0] - c[i - 1][0])); print('Антарктида замкнута через', c[i - 1], c[i]); c = c[i:] + c[:i]
+    if c[0][0] > c[-1][0]: c = c[::-1]
+    return [(-180, -90), (-180, c[0][1])] + c + [(180, c[-1][1]), (180, -90), (-180, -90)]
+def wraps(r): return any(abs(a[0] - b[0]) > 180 and a[1] > -89 for a, b in zip(r, r[1:])) # край Антарктиды по -90° не в счёт
 def split(rs): # многоугольник через 180-й меридиан режем надвое
     r = rs[0]
-    if all(abs(a[0] - b[0]) < 180 for a, b in zip(r, r[1:])): return [Polygon(r, rs[1:]).buffer(0)]
+    if not wraps(r): return [Polygon(r, rs[1:]).buffer(0)]
     g = Polygon([(x + 360 if x < 0 else x, y) for x, y in r]).buffer(0)
     return [g.intersection(box(0, -90, 180, 90)), translate(g.intersection(box(180, -90, 360, 90)), -360)]
 geo = {}
@@ -46,9 +51,11 @@ for c in D['cities']:
     l = float(src[c['city']][3]); 
     if abs(l - co[c['city']][0]) > 1.6: print('долгота отличается от игры:', c['city'], l, co[c['city']][0])
 print('далеко от суши:', far); print({k: sorted(v) for k, v in byc.items()})
-# Миллер, 2000 единиц в ширину
-K = 2000 / (2 * math.pi); TOP, BOT = 79, -57; my = lambda la: 1.25 * math.log(math.tan(math.pi / 4 + .4 * math.radians(la))) * K
-P = lambda p: (round((p[0] + 180) / 360 * 2000, 2), round(my(TOP) - my(max(-85, min(85, p[1]))), 2))
+# проекция Паттерсона от полюса до полюса, 2000 единиц в ширину, PAD сверху и снизу
+K, PAD = 2000 / (2 * math.pi), 26
+def my(la): f = math.radians(la); return (1.0148 * f + .23185 * f ** 5 - .14499 * f ** 7 + .02406 * f ** 9) * K
+P = lambda p: (round((p[0] + 180) / 360 * 2000, 2), round(my(90) - my(p[1]) + PAD, 2))
+_P = P; P = lambda p: (_P(p)[0], my(90) * 2 + 2 * PAD) if p[1] <= -89.9 else _P(p) # под полюсом суша до нижнего края
 def path(rs): # целые сдвиги в 1/40 единицы: файл вдвое легче, а соседи всё равно совпадают
     o = []
     for r in rs:
@@ -57,13 +64,17 @@ def path(rs): # целые сдвиги в 1/40 единицы: файл вдв�
     return ''.join(o)
 paths, saved = [], []
 for g in topo['objects']['countries']['geometries']:
-    if 'arcs' not in g or g['properties']['name'] == 'Antarctica': continue
+    if 'arcs' not in g: continue
     d = ''
     for p in [g['arcs']] if g['type'] == 'Polygon' else g['arcs']:
         rs = [ring(r, slim) for r in p]
-        if any(abs(a[0] - b[0]) > 180 for a, b in zip(rs[0], rs[0][1:])): rs = [list(q.exterior.coords) for x in split(rs) for q in getattr(x, 'geoms', [x]) if q.geom_type == 'Polygon' and not q.is_empty]
+        if max(q[1] for q in rs[0]) < -89: rs = [polar(max(rs[1:], key=len))] # в данных берег Антарктиды записан дыркой в линии полюса
+        if wraps(rs[0]): rs = [list(q.exterior.coords) for x in split(rs) for q in getattr(x, 'geoms', [x]) if q.geom_type == 'Polygon' and not q.is_empty]
         if alive.contains(Polygon(ring(p[0])).representative_point()): saved.append(path(rs)); print('уцелел остров:', g['properties']['name'], [round(v, 1) for v in Polygon(ring(p[0])).centroid.coords[0]])
         else: d += path(rs)
     if d: paths.append(d)
-out = {'w': 2000, 'h': round(my(TOP) - my(BOT)), 'land': paths, 'saved': ''.join(saved), 'cities': [[c['city'], c['country'], c['midnight'], int(c['saved']), *P(co[c['city']])] for c in D['cities']]}
+out = {'w': 2000, 'h': round(2 * my(90) + 2 * PAD), 'land': paths, 'saved': ''.join(saved), 'extra': [[n, t, *_P(q)] for n, t, q in [
+    ['Северный полюс', 'Своего времени тут нет: сходятся все часовые пояса, и почти все уже поглощены', (0, 90)],
+    ['Южный полюс', 1798714800000, (0, -90)], # станция Амундсен-Скотт живёт по времени Новой Зеландии, UTC+13
+    ['Тристан-да-Кунья', 1798761600000, (-12.31, -37.07)]]], 'cities': [[c['city'], c['country'], c['midnight'], int(c['saved']), *P(co[c['city']])] for c in D['cities']]}
 (root / 'map/map.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), 'utf8'); print('размер', (root / 'map/map.json').stat().st_size, 'высота', out['h'])
