@@ -17,16 +17,16 @@
 body{min-height:100dvh;display:flex;flex-direction:column;background:var(--navy);color:var(--cream);font:17px/1.5 "Golos Text",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{padding:26px clamp(16px,3vw,40px) 18px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 40px}
 h1{font:clamp(28px,3.6vw,50px)/1.06 var(--show);text-wrap:balance;text-shadow:0 .05em 0 var(--red)}
-header p{margin-top:8px;max-width:42em}
+header p{margin-top:8px;max-width:37em}
 #key{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;padding:0;font-size:15px;font-weight:600}#key li{display:flex;align-items:center;gap:8px}#key i{width:24px;height:16px}#key svg{width:16px;height:16px}
 #map{position:relative;margin:0 clamp(0px,2vw,28px);aspect-ratio:2000/927;max-height:calc(100dvh - 60px);overflow:hidden;background:#3b1430;clip-path:polygon(0 4px,23% 0,51% 5px,78% 0,100% 4px,calc(100% - 4px) 34%,100% 68%,calc(100% - 3px) 100%,66% calc(100% - 5px),31% 100%,3px calc(100% - 4px),5px 61%,0 32%)}
 #map>svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#map>svg:active{cursor:grabbing}
-.land path{stroke-width:.7;vector-effect:non-scaling-stroke}
-.dead path{fill:#8a3148;stroke:#561a30}.live path{fill:#f4e7c8;stroke:#a86c45;stroke-width:1}
-.pt{fill:#e3b9a6;stroke:#3a1020;vector-effect:non-scaling-stroke;stroke-width:1}.ok{fill:var(--mustard);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.land path{stroke-width:.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.dead path{fill:#8a3148;stroke:#561a30}
+.isle{fill:#f08a3c;stroke:#f08a3c;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pt{fill:#e3b9a6;stroke:#3a1020;vector-effect:non-scaling-stroke;stroke-width:1}.ok{fill:var(--mustard);stroke:var(--cream);stroke-width:2;vector-effect:non-scaling-stroke}
 text{font:700 13px "Golos Text",sans-serif;pointer-events:none}.nm{font-weight:600;font-size:12px;fill:#f4e7c8;paint-order:stroke;stroke:#3a1020;stroke-width:3px;stroke-linejoin:round}
 .tag rect{fill:var(--paper)}.tag text{fill:var(--ink)}
-#front{fill:none;stroke:var(--cream);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 #zoom{position:absolute;right:16px;bottom:18px;display:flex;gap:6px}
 button{font:700 17px/1 "Golos Text",sans-serif;min-width:44px;height:44px;padding:0 14px;border:0;cursor:pointer;background:var(--cream);color:var(--ink);clip-path:polygon(2% 4%,98% 0,100% 95%,1% 100%)}button:hover{background:var(--mustard)}button:focus-visible{background:var(--mustard);outline:3px solid var(--red);outline-offset:-4px}
 #tip{position:absolute;display:none;pointer-events:none;background:var(--paper);color:var(--ink);padding:9px 13px;font-size:14px;line-height:1.35;max-width:230px;clip-path:polygon(1% 0,100% 4%,99% 100%,0 96%)}#tip b{display:block;font-size:16px}#tip img{width:21px;height:14px;object-fit:cover;vertical-align:-1px;margin-right:6px}
@@ -37,20 +37,20 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--mustard);padding:6px 
 </head>
 <body>
 <header><div><h1>Карта битвы с 2027</h1><p id="lead">Загружаю карту…</p></div>
-<ul id="key"><li><i style="background:#8a3148"></i>Поглощено</li><li><i style="background:#e2743b"></i>Не успел</li><li><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="#e3b9a6" stroke="#3a1020"/></svg>Павший город</li><li><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#e8ac35" stroke="#f4e7c8" stroke-width="2"/></svg>Выживший</li></ul></header>
-<div id="map"><svg role="img" aria-label="Карта мира: поглощено всё, кроме полосы в Тихом океане с Гонолулу, Алофи и Паго-Паго"></svg><div id="tip"></div><div id="zoom"><button id="out" aria-label="Отдалить">−</button><button id="in" aria-label="Приблизить">+</button><button id="surv">Выжившие</button><button id="all">Весь мир</button></div></div>
-<footer><p>Граница зоны проведена по часовым поясам на момент победы, в океане она условная. Контуры стран: Natural Earth. <a href="../results/">Вся статистика битвы</a></p><details><summary>Все города списком</summary><ol id="list"></ol></details></footer>
+<ul id="key"><li><i style="background:#8a3148"></i>Поглощено</li><li><i style="background:#f08a3c"></i>Уцелевшие острова</li><li><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="#e3b9a6" stroke="#3a1020"/></svg>Павший город</li><li><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#e8ac35" stroke="#f4e7c8" stroke-width="2"/></svg>Выживший</li></ul></header>
+<div id="map"><svg role="img" aria-label="Карта мира: поглощено всё, кроме островов в Тихом океане, среди них Гонолулу, Алофи и Паго-Паго"></svg><div id="tip"></div><div id="zoom"><button id="out" aria-label="Отдалить">−</button><button id="in" aria-label="Приблизить">+</button><button id="surv">Выжившие</button><button id="all">Весь мир</button></div></div>
+<footer><p>Оранжевым закрашены острова, где в момент победы ещё шёл 2026 год. Контуры стран: Natural Earth. <a href="../results/">Вся статистика битвы</a></p><details><summary>Все города списком</summary><ol id="list"></ol></details></footer>
 <script>
-fetch('map.json?v=1').then(r => r.json()).then(M => {
+fetch('map.json?v=2').then(r => r.json()).then(M => {
   const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg', box = $('#map'), svg = $('#map>svg'), tip = $('#tip'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const s = (t, a = {}, ...k) => { const e = document.createElementNS(NS, t); for (const n in a) e.setAttribute(n, a[n]); e.append(...k); return e; };
   const names = new Intl.DisplayNames('ru', { type: 'region' }), land = c => names.of(c.toUpperCase()), when = t => new Date(t).toLocaleString('ru', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const C = M.cities.map(([name, cc, t, ok, x, y]) => ({ name, cc, t, ok, x, y })), live = C.filter(c => c.ok), shapes = () => M.land.map(d => s('path', { d }));
+  const C = M.cities.map(([name, cc, t, ok, x, y]) => ({ name, cc, t, ok, x, y })), live = C.filter(c => c.ok);
   $('#lead').textContent = `2027 поглотил ${C.length - live.length} городов из ${C.length} и почти всю планету. Остановили его посреди Тихого океана: ${live.map(c => c.name).join(', ')} уцелели.`;
-  const world = s('g', {}, s('defs', {}, s('clipPath', { id: 'z' }, s('path', { d: M.zone }))), s('rect', { x: -4000, y: -4000, width: 10000, height: 9000, fill: '#3b1430' }), s('g', { class: 'land dead' }, ...shapes()), s('g', { 'clip-path': 'url(#z)' }, s('rect', { width: M.w, height: M.h, fill: '#e2743b' }), s('g', { class: 'land live' }, ...shapes())), s('path', { id: 'front', d: M.zone })), marks = s('g');
+  const world = s('g', {}, s('rect', { x: -4000, y: -4000, width: 10000, height: 9000, fill: '#3b1430' }), s('g', { class: 'land dead' }, ...M.land.map(d => s('path', { d }))), s('path', { class: 'isle', d: M.saved })), marks = s('g');
   svg.append(world, marks);
   for (const c of C) { c.g = s('g', { 'data-i': C.indexOf(c) }, s('circle', { r: c.ok ? 7 : 3.2, class: c.ok ? 'ok' : 'pt' })); marks.append(c.g); }
-  for (const c of live) { const w = c.name.length * 8.4 + 16, dy = { as: -13, nu: 13 }[c.cc] || 0; c.g.append(s('g', { class: 'tag' }, s('rect', { x: 12, y: dy - 12, width: w, height: 24 }), s('text', { x: 20, y: dy + 4.5 }, c.name))); }
+  for (const c of live) { const w = c.name.length * 8.4 + 16, dy = { us: -14, as: -13, nu: 13 }[c.cc] || 0; c.g.append(s('g', { class: 'tag' }, s('rect', { x: 12, y: dy - 12, width: w, height: 24 }), s('text', { x: 20, y: dy + 4.5 }, c.name))); }
   const labels = s('g'); svg.append(labels);
   let k = 1, x = 0, y = 0, W = 1, H = 1, min = 1, max = 1, lt;
   function draw() {
